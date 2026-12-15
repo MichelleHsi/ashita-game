@@ -33,8 +33,8 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .ly.off{opacity:0}
 /* 還沒整理的地方：微微的黃色光暈，慢慢呼吸（--gl 是光暈濃度，想更淡就把 .3／.55 調小） */
 @property --gl{syntax:'<number>';inherits:false;initial-value:.2}
-.ly.todo{filter:drop-shadow(0 0 3px rgba(255,196,40,var(--gl))) drop-shadow(0 0 12px rgba(255,180,20,var(--gl)));animation:todoGlow 2.6s ease-in-out infinite}
-@keyframes todoGlow{0%,100%{--gl:.3}50%{--gl:.55}}
+.ly.todo{filter:drop-shadow(0 0 3px rgba(255,196,40,var(--gl))) drop-shadow(0 0 12px rgba(255,180,20,var(--gl)));animation:todoGlow 2.4s ease-in-out infinite}
+@keyframes todoGlow{0%,100%{--gl:.05}50%{--gl:.6}}  /* 慢慢閃爍：幾乎熄滅 → 亮起，一次 2.4 秒 */
 .ly.hl,.ly.todo.hl{animation:none;filter:drop-shadow(0 0 3px #ffd36b) drop-shadow(0 0 10px #ffcf4a)}
 #ly-pc_dark.cue{animation:pcOff 1.2s}
 @keyframes pcOff{20%,80%{opacity:0}}
