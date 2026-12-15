@@ -159,17 +159,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 
 <style>
 #dscreen{position:absolute;inset:0;z-index:40;overflow:visible}
-.liedim{position:absolute;inset:0;background:rgba(0,0,0,.65);cursor:pointer;animation:lieIn .8s ease-out}
-@keyframes lieIn{from{background:rgba(0,0,0,0)}}
-.zzz{position:absolute;left:200px;top:330px;color:#fff;font:900 46px "851tegaki","Noto Sans Mono",monospace;opacity:.85}
-.zzz span{display:inline-block;animation:zfloat 2.4s ease-in-out infinite}
-.zzz span:nth-child(2){font-size:36px;animation-delay:.4s}.zzz span:nth-child(3){font-size:28px;animation-delay:.8s}
 @keyframes zfloat{0%{transform:translateY(0);opacity:0}30%{opacity:1}100%{transform:translateY(-60px);opacity:0}}
-.liehint{position:absolute;left:0;right:0;top:620px;text-align:center;color:rgba(255,255,255,.7);font-size:18px}
-.bedmenu{position:absolute;z-index:25;display:flex;flex-direction:column;min-width:170px;padding:6px;border-radius:14px;background:rgba(255,253,248,.97);box-shadow:0 8px 24px rgba(0,0,0,.25);animation:bubIn .15s ease-out}
-.bedmenu button{border:0;background:none;text-align:left;font-size:17px;padding:10px 14px;border-radius:9px;color:#2d2520}
-.bedmenu button:hover:not(:disabled){background:#f1e4d2}
-.bedmenu button:disabled{color:#9a8c80;font-size:14px}
 #dBody{position:absolute;inset:0}
 #backBtn{position:absolute;right:calc(var(--vx) + 24px);bottom:calc(var(--vy) + 22px);width:140px;height:44px;border:1px solid rgba(255,255,255,.4);border-radius:22px;background:rgba(0,0,0,.28);color:rgba(255,255,255,.8);font-size:15px;z-index:5}
 #backBtn:hover{background:rgba(0,0,0,.55);color:#fff}
@@ -429,7 +419,6 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 #result{background:rgba(30,24,20,.78);z-index:70;display:block}
 /* RWD：視窗比例特殊時，全螢幕背景延伸到補邊區，顏色才會連貫 */
 #dim{box-shadow:0 0 0 900px rgba(20,14,10,.5)}
-.liedim{box-shadow:0 0 0 900px rgba(0,0,0,.65)}
 .pc{box-shadow:0 0 0 900px #cdeefe}
 .catroom{box-shadow:0 0 0 900px #f3c6a5}
 .phoneScene{box-shadow:0 0 0 900px #2b2724}
@@ -539,7 +528,6 @@ const DIS_TEXT={
   computer:{short:'電腦',open:'打開電腦',close:d=>`關閉電腦（玩了 ${d.plays} 局，最高 ${d.score} 分）`,cue:'電腦螢幕亮了'},
   cat:{short:'貓咪',open:'去摸貓',close:d=>{const p=[`摸了 ${d.pet} 秒`];if(d.pet>=3&&!d.hiss)p.push('牠呼嚕了');if(d.hiss)p.push(`被哈氣 ${d.hiss} 次`);if(d.dodge)p.push(`牠躲開你 ${d.dodge} 次`);return `離開貓咪（${p.join('，')}）`},cue:'貓在叫你'},
   phone:{short:'手機',open:'打開手機',close:d=>{const c=d.call,p=[];if(c)p.push(c.answered?`接了${c.who}的電話`+(c.choice?`，回答「${c.choice}」`:''):c.declined==='missed'?`讓${c.who}的電話響到斷`:`拒接了${c.who}的電話（按了${c.declined==='msg'?'訊息':'提醒我'}）`);if(d.posts)p.push(`滑了 ${d.posts} 則貼文`);if(d.stories)p.push(`看了 ${d.stories} 則限動`);if(d.reels)p.push(`看了 ${d.reels} 支短影音`);if(!p.length)p.push('只是解鎖看了一下');return `放下手機（${p.join('，')}）`},cue:'手機跳出通知'},
-  lie:{short:'床',open:'躺下來',close:d=>`起床（躺了 ${dur(d.duration)}）`,cue:''},
   tv:{short:'電視',open:'打開電視',close:d=>`關掉電視（看了 ${d.episodes} 集）`,cue:'電視在引誘你'}
 };
 const POSTS=[['阿明','今天也是沒做事的一天，但我很努力在休息'],['貓貓日報','這隻貓睡了 16 小時，還在睡'],['小芸','整理房間前先來杯手搖，儀式感很重要'],['鹹魚研究所','研究指出：拖延是大腦在保護你（並沒有）'],['阿哲','誰要一起開黑？只打一場就好'],['今日美食','宵夜吃鹽酥雞的 10 個理由'],['Yuki','我的待辦清單長到可以當圍巾了'],['旅行狂','如果現在出發，晚上就能看到海'],['迷因大王','老闆：做完了嗎？我：在做了（剛打開檔案）'],['小柯','新買的收納盒，還沒拆封'],['狗狗頻道','柴犬第一次看到雪'],['阿芬','明天開始早睡，這次是真的'],['冷知識','蝸牛可以一口氣睡好幾個月'],['健身日記','今天也是在想去健身的一天'],['小林','房間亂但我知道每樣東西在哪'],['音樂推推','這首歌很適合放空'],['星座運勢','本週適合休息，不適合整理'],['阿傑','誰發明週一的'],['料理新手','三分鐘泡麵，我煮了十分鐘'],['每日一問','你今天滑手機多久了？']];
@@ -636,7 +624,7 @@ function buildRoom(){
   hsBox.innerHTML=html;
   hsBox.querySelectorAll('.hs').forEach(el=>{
     const id=el.dataset.id;
-    el.onclick=e=>{if(id==='bed'){bedMenu(e);return}if(CONFIG.hotspots[id].type==='task') openTask(id); else openDistraction(id)};
+    el.onclick=e=>{if(CONFIG.hotspots[id].type==='task') openTask(id); else openDistraction(id)};
     el.onmouseenter=()=>{byId(id).forEach(x=>x.classList.add('hover'));(HL[id]||[]).forEach(k=>$('#ly-'+k).classList.add('hl'))};
     el.onmouseleave=()=>{byId(id).forEach(x=>x.classList.remove('hover'));(HL[id]||[]).forEach(k=>$('#ly-'+k).classList.remove('hl'))};
   });
@@ -758,7 +746,6 @@ function progress(id){
   return id==='packages'?s.placed:id==='desk'?s.home.reduce((a,b)=>a+b,0):id==='shelf'?s.order.filter((b,i)=>b===i).length:id==='bed'?s.step:s.caught;
 }
 function openTask(id){
-  closeBedMenu();
   if(G.state!=='room'||G.done[id]) return;
   G.state='task';G.open=id;G.openT=G.t;log('task',id,'open');
   $('#dim').hidden=false;$('#panel').hidden=false;$('#panel').classList.remove('lock');
@@ -907,22 +894,11 @@ const RENDER={
 
 /* ---------- 干擾物 ---------- */
 let D={};
-/* 點床：小選單選「整理床」或「躺下」 */
-function bedMenu(e){
-  if(G.state!=='room')return;closeBedMenu();
-  const p=rel(e,stage),m=document.createElement('div');m.className='bedmenu';m.id='bedMenu';
-  m.style.left=Math.min(p.x+8,1280-190)+'px';m.style.top=Math.min(p.y-20,720-130)+'px';
-  m.innerHTML=G.done.bed?'<button disabled>✓ 床已經整理好了</button><button data-a="lie">躺下</button>':'<button data-a="tidy">整理床</button><button data-a="lie">躺下</button>';
-  m.onclick=ev=>{ev.stopPropagation();const a=ev.target.dataset.a;if(!a)return;closeBedMenu();if(a==='tidy')openTask('bed');else openDistraction('lie')};
-  stage.appendChild(m);setTimeout(()=>addEventListener('pointerdown',outBedMenu),0);
-}
-function outBedMenu(e){if(!e.target.closest('#bedMenu'))closeBedMenu()}
-function closeBedMenu(){const m=$('#bedMenu');if(m)m.remove();removeEventListener('pointerdown',outBedMenu)}
 function openDistraction(id){
   if(G.state!=='room') return;
   G.state='distraction';G.open=id;G.openT=G.t;log('distraction',id,'open');
   D={};if(id==='phone'){D.pendingCall=G.callNow;G.callNow=null;stopRing()}
-  closeBedMenu();$('#hud').classList.add('hidden');$('#dscreen').hidden=false;$('#backBtn').textContent=id==='lie'?'起床':'回去整理';
+  $('#hud').classList.add('hidden');$('#dscreen').hidden=false;$('#backBtn').textContent='回去整理';
   DRENDER[id]($('#dBody'));
 }
 function closeDistraction(forced){
@@ -1255,10 +1231,6 @@ body.innerHTML=`<div class="pc"><canvas width="1280" height="720"></canvas><div 
       await run(S.steps);finish();
     }
   },
-  lie(body){
-    body.innerHTML='<div class="liedim"><div class="zzz"><span>Z</span><span>z</span><span>z</span></div><div class="liehint">閉上眼睛休息一下……點一下就起床</div></div>';
-    body.querySelector('.liedim').onclick=()=>{if(G.state==='distraction')closeDistraction(false)};
-  },
   tv(body){
     const C=CONFIG.distractions.tv;D.watched=0;let pos=0,auto=-1,paused=false;
     body.innerHTML=`<div class="tvScene"><div class="tvscr"><div class="tvtop">追劇TV・《鹹魚的逆襲》第 <span id="ep">${G.tv.ep}</span> 集</div><div class="fish">🐟</div><div class="sub" id="sub">${SUBS[0]}</div></div><div class="tvprog"><i id="tvp"></i></div><div class="auto" id="auto" hidden></div></div>`;
@@ -1405,7 +1377,7 @@ function processHand(h,H=HS[0]){
   if(H.cool&&dist({x:H.cur.x,y:H.cur.y},H.cool)>HANDCFG.coolR)H.cool=null;  /* 點完後離開一點距離才能再點（所有手勢模式都適用） */  /* 換場景（例如任務完成回房間）時先放開，避免卡在按住狀態 */
   let want=H.press,dwellP=0;
   /* 按鈕（回去整理、先放著…）在任何畫面都能用懸停 1 秒按下，不會被摸貓、握拳、揮手的手勢吃掉 */
-  if(ctx==='pet'&&H.press&&under&&under.closest('button'))release(H);  /* 摸貓摸到按鈕上就先放開 */
+  if((ctx==='pet'||ctx==='grab')&&H.press&&under&&under.closest('button'))release(H);  /* 摸貓、握拳抓書時移到按鈕上就先放開，才能按 */
   const btn=!H.press&&ctx!=='dwell'&&ctx!=='bed'&&ctx!=='phone'&&tgt&&tgt.closest('button');
   if(btn){want=false;const here={x:H.cur.x,y:H.cur.y};
     if(H.cool&&dist(here,H.cool)>HANDCFG.coolR)H.cool=null;
