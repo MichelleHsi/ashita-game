@@ -1342,7 +1342,7 @@ const toClient=(x,y)=>{const r=stage.getBoundingClientRect();return {cx:r.left+x
 function fire(el,type,c){if(!el)return;const o={bubbles:true,cancelable:true,clientX:c.cx,clientY:c.cy,pointerId:7,pointerType:'touch',isPrimary:true,button:0,buttons:type==='pointerup'?0:1};
   el.dispatchEvent(type==='click'?new MouseEvent('click',o):new PointerEvent(type,o))}
 const handCtx=()=>!G?'dwell':(G.state==='task'&&['packages','shelf','floor'].includes(G.open))?'grab':(G.state==='task'&&G.open==='bed')?'bed':(G.state==='distraction'&&G.open==='cat')?'pet':(G.state==='distraction'&&G.open==='phone')?'phone':(G.state==='distraction'&&G.open==='computer')?'flap':'dwell';
-const HINT={btn:'👉 停 1 秒按下按鈕',grab:'✊ 握拳抓起、張開放下',shelf:'✊ 握拳抓書、左右移、張開放下',floor:'✊ 握拳撿衣服（籃子跟著手走）',bed0:'🖐 手掌往下拍枕頭 3 次',bed1:'🖐 手掌從右往左揮，把棉被拉過去',bed2:'🖐 手掌往下拍床 3 次',desk:'👉 指著物品停 0.8 秒',pet:'🖐 張開手掌來回摸',phone:'☝️ 食指上下滑',call:'☝️ 食指往右滑接聽',flap:'✋ 手往上揮一下就飛',dwell:'👉 停在物品上 1 秒就是點擊',hold:'拖到位置後停住不動就放開'};
+const HINT={btn:'👉 停 1 秒按下按鈕',grab:'✊ 握拳抓起、張開放下',shelf:'✊ 握拳抓書、左右移、張開放下',floor:'✊ 握拳撿衣服（籃子跟著手走）',bed0:'🖐 手掌往下拍枕頭 3 次',bed1:'🖐 手掌從右往左揮，把棉被拉過去',bed2:'🖐 手掌往下拍床 3 次',desk:'👉 指著物品停 0.8 秒',pet:'🖐 張開手掌來回摸',phone:'☝️ 食指上下滑',call:'☝️ 食指往右滑接聽',flap:'✋ 手往上揮一下就飛',dwell:'👉 停在物品上就是點擊',hold:'拖到位置後停住不動就放開'};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function pose(h){const w=h[0];const ext=[[8,6],[12,10],[16,14],[20,18]].map(([t,p])=>dist(h[t],w)>dist(h[p],w)*1.15);
   const n=ext.filter(Boolean).length,pr=dist(h[4],h[8])/Math.max(.001,dist(h[0],h[9]));
