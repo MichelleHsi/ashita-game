@@ -376,7 +376,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 <div id="titleScreen" class="overlay">
   <h1><img class="logo" src="assets/logo.webp" alt="欸…明天再說"></h1>
   <div class="subt">3 分鐘內把房間整理好</div>
-  <input id="nameIn" maxlength="12" placeholder="你的名字（會印在明細單上）" autocomplete="off">
+  <div class="namebox"><input id="nameIn" maxlength="12" placeholder="你的名字（會印在明細單上）" autocomplete="off"></div>
   <button class="bigbtn imgbtn" id="startBtn" aria-label="開始"><img src="assets/start_btn.webp" alt="開始"></button>
   <div class="tiny">建議開啟聲音</div>
   <button class="soundbtn" id="soundBtn">聲音：開</button>
@@ -386,8 +386,9 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 <div id="intro" class="overlay" hidden><p>幫他整理房間：床、書櫃、地板、紙箱、書桌</p><div id="count">3</div></div>
 
 <style>
-#nameIn{width:340px;height:50px;border-radius:25px;border:2px solid #6f5f52;padding:0 20px;font:18px "851tegaki","Noto Sans TC";text-align:center;margin-bottom:22px;background:#fffaf2;color:#2d2520}
-#nameIn:focus{outline:3px solid var(--glow)}
+.namebox{width:360px;height:61px;margin-bottom:22px;background:url(assets/name_box.webp) center/100% 100% no-repeat;transition:filter .15s}
+.namebox:focus-within{filter:drop-shadow(0 0 5px var(--glow))}
+#nameIn{width:100%;height:100%;box-sizing:border-box;border:0;border-radius:30px;padding:0 28px;font:18px "851tegaki","Noto Sans TC";text-align:center;background:transparent;color:#2d2520;outline:none}
 #result{background:rgba(30,24,20,.78);z-index:70;display:block}
 /* RWD：視窗比例特殊時，全螢幕背景延伸到補邊區，顏色才會連貫 */
 #dim{box-shadow:0 0 0 900px rgba(20,14,10,.5)}
