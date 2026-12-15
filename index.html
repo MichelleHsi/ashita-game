@@ -145,7 +145,12 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .fluff{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #cfe3f0;pointer-events:none;animation:fluffUp .7s ease-out forwards}
 @keyframes fluffUp{to{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0}}
 .off{opacity:.35;pointer-events:none}
-.floorP{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#d2aa80 0 148px,#c59a70 148px 150px);cursor:none;touch-action:none}
+.floorP{position:absolute;inset:0;overflow:hidden;background:repeating-linear-gradient(90deg,#d2aa80 0 148px,#c59a70 148px 150px);touch-action:none}
+.floorP .basket{position:absolute;top:400px;width:150px;margin-left:-75px;text-align:center;font-size:88px;line-height:1;pointer-events:none;filter:drop-shadow(3px 4px 2px rgba(0,0,0,.25))}
+.floorP .basket.gulp{animation:gulp .25s}
+@keyframes gulp{50%{transform:scale(1.15,.9)}}
+.floorP .fitem{position:absolute;left:0;top:0;width:70px;height:70px;margin:-35px 0 0 -35px;font-size:58px;line-height:70px;text-align:center;pointer-events:none}
+.floorP .fcount{position:absolute;right:16px;top:12px;font-size:20px;color:#5b3a26;background:rgba(255,250,242,.85);border-radius:12px;padding:4px 12px}
 .pdust{position:absolute;width:110px;height:90px;margin:-45px 0 0 -55px;font-size:60px;line-height:90px;text-align:center}
 .broom{position:absolute;font-size:56px;margin:-50px 0 0 -10px;pointer-events:none}
 </style>
@@ -191,6 +196,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .catroom{position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,#ffe8d6,#f3c6a5)}
 .bigcat{position:absolute;left:390px;top:200px;width:500px;height:364px;touch-action:none;-webkit-user-drag:none}
 .heart{position:absolute;font-size:36px;animation:float 1s forwards;pointer-events:none}
+.heart.big{font-size:54px}
 @keyframes float{to{opacity:0;transform:translateY(-90px)}}
 .catHint{position:absolute;left:0;right:0;bottom:90px;text-align:center;color:#8a4b3a;font-size:18px;transition:opacity .8s}
 .catHint.gone{opacity:0}
@@ -379,7 +385,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .handcur::before{content:'';position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(#ffd36b calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 22px,#000 23px);mask:radial-gradient(circle,transparent 22px,#000 23px)}.handcur.press{background:#ffd36b;transform:scale(.8)}
 .handon #backBtn{transform:scale(1.25);transform-origin:100% 100%}
 .handcur b:empty{display:none}
-.handcur.h2{border-color:#8fd3ff}.handcur.nolab b{display:none}
+.handcur.h2{border-color:#8fd3ff}.handcur.flower,.handcur.lifting{border-color:#ffd36b;box-shadow:0 0 0 2px #2d2520,0 0 14px #ffd36b}.handcur.nolab b{display:none}
 .twofx{position:absolute;z-index:121;transform:translate(-50%,-50%);font:700 34px "851tegaki","Noto Sans TC";color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none;animation:twofx .9s ease-out forwards}
 @keyframes twofx{from{opacity:0;transform:translate(-50%,-30%) scale(.7)}25%{opacity:1;transform:translate(-50%,-60%) scale(1.1)}to{opacity:0;transform:translate(-50%,-110%) scale(1)}}
 .handcur.flip b{left:auto;right:30px}.handcur b{position:absolute;left:30px;top:-6px;white-space:nowrap;background:#2d2520;color:#fff;font:600 13px "851tegaki","Noto Sans TC";padding:3px 9px;border-radius:10px}
@@ -499,7 +505,9 @@ const CONFIG = {
     /* 書櫃：6 本書，id 0 最高；目標由左到右「由高到矮」。進度 = 已在正確位置的本數 */
     shelf:{name:'整理書櫃', total:6, hint:'拖曳書本，由左到右排成由高到矮', x0:120, gap:8, boardY:430,
       books:[{h:330,w:74,c:'#e095ee'},{h:296,w:66,c:'#eb9e94'},{h:262,w:80,c:'#96d6ec'},{h:228,w:60,c:'#f6d27a'},{h:196,w:72,c:'#a8d8a0'},{h:164,w:64,c:'#c9b8f0'}]},
-    floor:{name:'整理地板', total:8, scrubSeconds:0.6, radius:50, items:['👕','👖','🧦','🧦','📄','📄','📖','🧥'], dust:[[120,120],[330,90],[560,140],[760,110],[180,330],[420,300],[640,360],[800,290]], hint:'按住地上的東西，把它撿起來'},
+    /* 整理地板：衣服從上面掉下來，左右移動洗衣籃去接。越接越快，後面偶爾一次掉兩件；沒接到的不扣分，之後會再補掉 */
+    floor:{name:'整理地板', total:8, items:['👕','👖','🧦','🧥','👗','🩳','🧣','👚'], fallSpeed:170, fallSpeedUp:28, spawnEvery:1.35, spawnEveryMin:0.7, doubleChance:0.3, doubleAfter:3,
+      basketW:150, basketY:430, keySpeed:560, followSpeed:1100, hint:'用 ← → 或滑鼠移動洗衣籃，接住掉下來的衣服'},
     packages:{name:'收拾紙箱', total:3, origins:[[90,110],[300,270],[120,340]], zone:{x:620,y:60,w:240,h:400}, slots:[[680,350],[680,240],[680,130]], hint:'把紙箱拖到門邊'},
     desk:{name:'整理書桌', total:5, items:['📚','✏️','☕','📄','🎧'], scatter:[[110,330],[330,370],[520,290],[700,360],[250,240]], slotY:100, slotX0:95, slotGap:150, hint:'點物品讓它歸位', surface:'#c89a6e'}
   },
@@ -507,7 +515,7 @@ const CONFIG = {
     computer:{cueStart:8, cueEvery:15, gravity:1800, flap:-560, maxFall:720, birdX:360, birdH:64, hitR:26, pipeW:110, gap:200, gapMin:170, gapMax:520, spacing:340, speed:260, speedUp:8, maxSpeed:420, ground:650, restartDelay:0.5, topN:5, cloudParallax:0.12, cloudIdle:12},
     /* 摸貓：新圖頭在左側、屁股在右側（比例座標）；faces 是四張表情圖 */
     cat:{cueStart:17, cueEvery:20, headZone:{x0:0,x1:.5,y0:0,y1:.62}, buttZone:{x0:.62,x1:1,y0:.22,y1:1},
-         squintAfter:0.6, hissAfter:0.3, hissSeconds:1.5, dodgeAfter:1.2, dodgePerSecond:0.35, dodgeSeconds:1.2, dodgeRange:300,
+         squintAfter:0.6, twoHandBoost:2.5, hissAfter:0.3, hissSeconds:1.5, dodgeAfter:1.2, dodgePerSecond:0.35, dodgeSeconds:1.2, dodgeRange:300,
          faces:{normal:'assets/cat_normal.webp', squint:'assets/cat_squint.webp', hiss:'assets/cat_hiss.webp', meh:'assets/cat_meh.webp'}},
     phone:{cueTimes:[25,50,80,105,135,165], callTimes:[80,165], callers:['mom','friend'], storySeconds:5, ringSeconds:6, incomingSeconds:10, slideRatio:0.8, callEndPause:1.2, adEvery:5},
     tv:{cueStart:32, cueEvery:30, episodeSeconds:20, autoplaySeconds:5}
@@ -589,6 +597,7 @@ const SFX={
     const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();src.buffer=buf;f.type='bandpass';f.frequency.value=4200;f.Q.value=.8;g.gain.value=.5*CONFIG.volume;src.connect(f).connect(g).connect(AC.destination);src.start()},
   tv_jingle:()=>{tone(523,.15,'sawtooth',.1);tone(659,.15,'sawtooth',.1,.15);tone(784,.3,'sawtooth',.1,.3)},
   bubble_pop:()=>tone(1400,.06,'sine',.2,0,700),
+  pick:()=>tone(700,.09,'sine',.2,0,1150),  /* 接到衣服 */
   task_done:()=>{tone(660,.15,'sine',.22);tone(990,.3,'sine',.22,.13)},
   printer:()=>tone(90,.04,'square',.08),
   tick:()=>tone(1800,.03,'square',.06)
@@ -675,7 +684,7 @@ function buildCues(){
 function derange(n){let a;do{a=[...Array(n).keys()].sort(()=>Math.random()-.5)}while(a.some((v,i)=>v===i));return a}
 function newGame(){
   G={state:'title',t:0,t0:0,log:[],done:{},open:null,openT:0,cues:buildCues(),trig:{},pool:[...CONFIG.triggerPool].sort(()=>Math.random()-.5),phoneBadge:0,
-     task:{packages:{slotOf:[-1,-1,-1],placed:0},desk:{home:[0,0,0,0,0]},shelf:{order:derange(6)},bed:{step:0,pillow:0},floor:{hp:CONFIG.tasks.floor.dust.map(()=>CONFIG.tasks.floor.scrubSeconds)}},
+     task:{packages:{slotOf:[-1,-1,-1],placed:0},desk:{home:[0,0,0,0,0]},shelf:{order:derange(6)},bed:{step:0,pillow:0},floor:{caught:0}},
      comp:{best:0},cat:{aff:0},catSpot:0,tv:{ep:1},tick:null,warned:false};
   buildRoom();refreshRoom();
   $('#timer').textContent=fmt(R);$('#timer').classList.remove('warn');
@@ -746,7 +755,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&G&&G.state==='distraction')c
 /* ---------- 整理任務 ---------- */
 function progress(id){
   const s=G.task[id];
-  return id==='packages'?s.placed:id==='desk'?s.home.reduce((a,b)=>a+b,0):id==='shelf'?s.order.filter((b,i)=>b===i).length:id==='bed'?s.step:s.hp.filter(h=>h<=0).length;
+  return id==='packages'?s.placed:id==='desk'?s.home.reduce((a,b)=>a+b,0):id==='shelf'?s.order.filter((b,i)=>b===i).length:id==='bed'?s.step:s.caught;
 }
 function openTask(id){
   closeBedMenu();
@@ -757,8 +766,8 @@ function openTask(id){
   RENDER[id]($('#pBody')); updProg();
 }
 /* 開始動手整理（在任務畫面裡按下）→ 稍後跳出這個任務對應的干擾 */
-$('#pBody').addEventListener('pointerdown',()=>{
-  const id=G&&G.state==='task'&&G.open;
+$('#pBody').addEventListener('pointerdown',()=>triggerWork(G&&G.state==='task'&&G.open),true);
+function triggerWork(id){
   if(!id||G.trig[id]||!G.pool.length)return; G.trig[id]=true;
   const tr=G.pool.shift(),[d0,d1]=CONFIG.triggerDelay;
   setTimeout(()=>{
@@ -766,7 +775,7 @@ $('#pBody').addEventListener('pointerdown',()=>{
     if(G.state==='distraction'||G.callNow){G.trig[id]=false;G.pool.push(tr);return}  /* 剛好在分心或電話正在響，下次再動手時重來 */
     log('cue',tr.id,'fire',tr.call?{call:true,from:id}:{from:id}); fireCue(tr.id,tr.call||null);
   },(d0+Math.random()*(d1-d0))*1000/speed);
-},true);
+}
 function updProg(){const id=G.open,T=CONFIG.tasks[id].total;$('#pProg').textContent=Math.round(progress(id)/T*100)+'%'}
 function hint(t){$('#pHint').textContent=t}
 function closePanel(){G.tick=null;$('#panel').hidden=true;$('#dim').hidden=true;$('#pBody').innerHTML=''}
@@ -788,6 +797,7 @@ function completeTask(id){
   if(all){refreshRoom();endGame('complete',CONFIG.taskDoneDelay*1000);return}
   setTimeout(()=>{if(G.state!=='result'){closePanel();refreshRoom()}},CONFIG.taskDoneDelay*1000);
 }
+const FLOOR={setTarget:null};  /* 接衣服：手勢用來移動洗衣籃 */
 const RENDER={
   packages(body){
     const C=CONFIG.tasks.packages,s=G.task.packages,z=C.zone;hint(C.hint);
@@ -859,16 +869,39 @@ const RENDER={
   },
   floor(body){
     const C=CONFIG.tasks.floor,s=G.task.floor;hint(C.hint);
-    body.innerHTML='<div class="floorP">'+C.dust.map((d,i)=>`<div class="pdust" data-i="${i}" style="left:${d[0]}px;top:${d[1]}px;opacity:${Math.max(0,s.hp[i]/C.scrubSeconds)}">${C.items[i]}</div>`).join('')+'<div class="broom">🧺</div></div>';
-    const fp=body.querySelector('.floorP'),br=body.querySelector('.broom'),dusts=[...body.querySelectorAll('.pdust')];
-    let pos={x:-999,y:-999},down=false;
-    fp.onpointermove=e=>{pos=rel(e,fp);br.style.left=pos.x+'px';br.style.top=pos.y+'px'};
-    fp.onpointerdown=e=>{fp.setPointerCapture(e.pointerId);down=true;pos=rel(e,fp)};
-    fp.onpointerup=fp.onpointercancel=()=>down=false;
-    G.tick=dt=>{if(!down)return;
-      C.dust.forEach((d,i)=>{if(s.hp[i]<=0)return;
-        if(Math.hypot(pos.x-d[0],pos.y-d[1])<=C.radius){s.hp[i]-=dt;dusts[i].style.opacity=Math.max(0,s.hp[i]/C.scrubSeconds);
-          if(s.hp[i]<=0)step('floor')}});};
+    body.innerHTML='<div class="floorP"><div class="fcount"></div><div class="basket">🧺</div></div>';
+    const fp=body.querySelector('.floorP'),bk=body.querySelector('.basket'),cnt=body.querySelector('.fcount');
+    let bx=450,target=null,spawnT=.6,started=false;const items=[],keys={L:false,R:false};
+    const show=()=>{bk.style.left=bx+'px';cnt.textContent=`接到 ${s.caught} / ${C.total}`};show();
+    const go=()=>{if(!started){started=true;triggerWork('floor')}};
+    /* 滑鼠／觸控：籃子跟著游標左右移動（手勢的合成事件不算，手勢另外處理） */
+    fp.onpointermove=e=>{if(e.pointerId===7||e.pointerId===8)return;target=rel(e,fp).x;go()};
+    /* 鍵盤：← → 或 A D */
+    const kd=e=>{if(G.open!=='floor'||G.state!=='task')return;const k=e.key;
+      if(k==='ArrowLeft'||k==='a'||k==='A'){keys.L=e.type==='keydown';target=null;go();e.preventDefault()}
+      if(k==='ArrowRight'||k==='d'||k==='D'){keys.R=e.type==='keydown';target=null;go();e.preventDefault()}};
+    addEventListener('keydown',kd);addEventListener('keyup',kd);
+    /* 手勢：雙手捧花／單手張開時，用畫面上的位置設定籃子目標 */
+    FLOOR.setTarget=x=>{target=x;go()};
+    const drop=()=>{const el=document.createElement('div');el.className='fitem';el.textContent=C.items[Math.floor(Math.random()*C.items.length)];
+      const it={x:60+Math.random()*780,y:-50,vy:C.fallSpeed+s.caught*C.fallSpeedUp+Math.random()*40,rot:(Math.random()*2-1)*120,a:0,el};
+      fp.appendChild(el);items.push(it)};
+    G.tick=dt=>{
+      if(!fp.isConnected){removeEventListener('keydown',kd);removeEventListener('keyup',kd);FLOOR.setTarget=null;return}
+      /* 移動籃子 */
+      if(keys.L||keys.R)bx+=((keys.R?1:0)-(keys.L?1:0))*C.keySpeed*dt;
+      else if(target!==null){const d=target-bx,m=C.followSpeed*dt;bx+=Math.abs(d)<m?d:Math.sign(d)*m}
+      bx=Math.max(C.basketW/2,Math.min(900-C.basketW/2,bx));
+      /* 掉衣服：越接越快 */
+      spawnT-=dt;if(spawnT<=0&&items.length<4){drop();if(s.caught>=C.doubleAfter&&Math.random()<C.doubleChance)drop();
+        spawnT=Math.max(C.spawnEveryMin,C.spawnEvery-s.caught*.08)}
+      for(let k=items.length-1;k>=0;k--){const it=items[k];it.y+=it.vy*dt;it.a+=it.rot*dt;
+        it.el.style.transform=`translate(${it.x}px,${it.y}px) rotate(${it.a}deg)`;
+        if(!it.done&&it.y>=C.basketY-30&&it.y<=C.basketY+20&&Math.abs(it.x-bx)<C.basketW/2){it.done=true;it.el.remove();items.splice(k,1);
+          s.caught++;bk.classList.remove('gulp');void bk.offsetWidth;bk.classList.add('gulp');play('pick');show();step('floor');if(G.open!=='floor')return;continue}
+        if(it.y>540){it.el.remove();items.splice(k,1)}}
+      bk.style.left=bx+'px';
+    };
   }
 };
 
@@ -1064,7 +1097,8 @@ body.innerHTML=`<div class="pc"><canvas width="1280" height="720"></canvas><div 
   },
   cat(body){
     const C=CONFIG.distractions.cat;D.petSec=0;D.hiss=0;D.dodge=0;
-    let down=false,over=false,lastMove=0,heartT=0,headT=0,buttT=0,streak=0,mode='idle',modeT=0,offX=0,pos={x:.5,y:.5};
+    let heartT=0,headT=0,buttT=0,streak=0,mode='idle',modeT=0,offX=0,twoSaid=0;
+    const PT=new Map(),pt=e=>{let p=PT.get(e.pointerId);if(!p){p={down:false,over:false,lastMove:0,pos:{x:.5,y:.5}};PT.set(e.pointerId,p)}return p};  /* 每隻手（每個觸控點）分開記 */
     body.innerHTML=`<div class="catroom"><div class="catwrap"><img class="bigcat" src="${C.faces.normal}" alt="貓咪" draggable="false"></div><div class="catHint">按住滑鼠，在貓咪身上來回摸摸</div></div>`;
     const wrap=body.querySelector('.catwrap'),img=wrap.querySelector('.bigcat'),room=body.querySelector('.catroom'),hint=body.querySelector('.catHint');
     Object.values(C.faces).forEach(u=>{const i=new Image();i.src=u});
@@ -1073,26 +1107,27 @@ body.innerHTML=`<div class="pc"><canvas width="1280" height="720"></canvas><div 
     let bub=null;const say=(t,red,ms)=>{if(bub)bub.remove();bub=document.createElement('div');bub.className='cbub'+(red?' red':'');bub.textContent=t;
       const r=wrap.getBoundingClientRect(),rr=room.getBoundingClientRect();bub.style.left=((r.left-rr.left)/S+170)+'px';bub.style.top=((r.top-rr.top)/S-30)+'px';room.appendChild(bub);
       const me=bub;setTimeout(()=>{if(me===bub){bub.remove();bub=null}},ms||1200)};
-    const inZone=z=>pos.x>=z.x0&&pos.x<=z.x1&&pos.y>=z.y0&&pos.y<=z.y1;
-    room.onpointerdown=()=>down=true;const up=()=>down=false;addEventListener('pointerup',up);
+    let petters=[];const inZ=(p,z)=>p.pos.x>=z.x0&&p.pos.x<=z.x1&&p.pos.y>=z.y0&&p.pos.y<=z.y1,inZone=z=>petters.some(p=>inZ(p,z));
+    room.onpointerdown=e=>pt(e).down=true;const up=e=>pt(e).down=false;addEventListener('pointerup',up);
     D.cleanup=()=>{removeEventListener('pointerup',up);stopPurr()};PURR.volume=0;
-    wrap.onpointermove=e=>{const r=wrap.getBoundingClientRect();pos={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};over=true;lastMove=performance.now()};
-    wrap.onpointerleave=()=>over=false;
+    wrap.onpointermove=e=>{const r=wrap.getBoundingClientRect(),p=pt(e);p.pos={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};p.over=true;p.lastMove=performance.now()};
+    wrap.onpointerleave=e=>pt(e).over=false;
     const startHiss=()=>{mode='hiss';modeT=C.hissSeconds;D.hiss++;headT=buttT=streak=0;face('hiss');setCls('hiss');say('哈——！',true,C.hissSeconds*1000);play('hiss')};
     const startDodge=()=>{mode='dodge';modeT=C.dodgeSeconds;D.dodge++;headT=buttT=streak=0;
       face(Math.random()<.5?'normal':'meh');setCls('dodge');SFX.cat_whoosh();
       let nx;do{nx=Math.round((Math.random()*2-1)*C.dodgeRange)}while(Math.abs(nx-offX)<120);offX=nx;wrap.style.transform=`translateX(${offX}px)`;
-      say(['……','煩欸','夠了喔','走開啦'][Math.floor(Math.random()*4)],false,C.dodgeSeconds*1000);over=false};
+      say(['……','煩欸','夠了喔','走開啦'][Math.floor(Math.random()*4)],false,C.dodgeSeconds*1000);PT.forEach(p=>p.over=false)};
     G.tick=dt=>{
       if(mode!=='idle'){modeT-=dt;purr(false,dt);if(modeT<=0){mode='idle';face('normal');setCls(null)}return}
-      const petting=down&&over&&performance.now()-lastMove<250;purr(petting,dt);
+      const nowT=performance.now();petters=[...PT.values()].filter(p=>p.down&&p.over&&nowT-p.lastMove<250);const petting=petters.length>0,two=petters.length>=2;purr(petting,dt);
       if(!petting){headT=Math.max(0,headT-dt*2);buttT=0;streak=0;if(headT<C.squintAfter){face('normal');setCls(null)}return}
       hint.classList.add('gone');D.petSec+=dt;streak+=dt;
       if(inZone(C.buttZone)){buttT+=dt;if(buttT>=C.hissAfter){startHiss();return}}else buttT=0;
-      if(inZone(C.headZone)){headT+=dt;if(headT>=C.squintAfter){face('squint');setCls('squint');if(!bub)say('呼嚕～',false,900)}}
+      if(two&&nowT-twoSaid>4000){twoSaid=nowT;say('雙手摸摸！',false,900)}
+      if(inZone(C.headZone)||two){headT+=dt*(two?C.twoHandBoost:1);if(headT>=C.squintAfter){face('squint');setCls('squint');if(!bub)say('呼嚕～',false,900)}}  /* 雙手摸：瞇眼更快，摸身體也會瞇眼 */
       else{headT=0;face('normal');setCls('purring')}
       if(streak>=C.dodgeAfter&&Math.random()<C.dodgePerSecond*dt){startDodge();return}
-      heartT-=dt;if(heartT<=0){heartT=headT>=C.squintAfter?.18:.32;const h=document.createElement('div');h.className='heart';h.textContent='♥';h.style.color='#ff4d6d';
+      heartT-=dt;if(heartT<=0){heartT=two?.08:headT>=C.squintAfter?.18:.32;const h=document.createElement('div');h.className='heart'+(two?' big':'');h.textContent='♥';h.style.color='#ff4d6d';
         const r=wrap.getBoundingClientRect(),rr=room.getBoundingClientRect();
         h.style.left=((r.left-rr.left)/S+40+Math.random()*260)+'px';h.style.top=((r.top-rr.top)/S-10+Math.random()*60)+'px';room.appendChild(h);setTimeout(()=>h.remove(),1000)}};
   },
@@ -1333,9 +1368,9 @@ function drawDebug(){if(speed===1)return;const d=$('#debug');d.hidden=false;
 /* ---------- 用手玩：MediaPipe 手部偵測（只在 https 或本機網址可用；Claude 預覽頁會擋鏡頭） ---------- */
 const HANDCFG={lib:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3',
   model:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
-  area:{x0:.15,x1:.85,y0:.15,y1:.85}, smooth:.45, scrollGain:2.4, reelFlip:60, reelVel:7, reelCool:450, answerDist:160, answerMs:700, sceneSettle:450, numHands:2, pullDist:170, pullMs:800, clapFar:300, clapNear:140, clapMs:220, clapCool:1200, tapMove:18,
+  area:{x0:.15,x1:.85,y0:.15,y1:.85}, smooth:.45, scrollGain:2.4, reelFlip:60, reelVel:7, reelCool:450, answerDist:160, answerMs:700, sceneSettle:450, numHands:2, flowerR:240, liftPad:60, liftApart:420, pullDist:170, pullMs:800, clapFar:300, clapNear:140, clapMs:220, clapCool:1200, tapMove:18,
   dwellMs:500, deskDwellMs:500, graceMs:350, patSpeed:14, patCool:280, swipeDist:200, swipeMs:450, stillR:28, holdReleaseMs:900, coolR:40, flapSpeed:16, flapCool:250,
-  dragSel:'.book,.quilt:not(.spread),.pbox:not(.placed),.floorP'};  /* 懸停 0.5 秒 = 按下；拖曳物件按下後靜止 0.9 秒 = 放開 */
+  dragSel:'.book,.quilt:not(.spread)'};  /* 懸停 0.5 秒 = 按下；拖曳物件按下後靜止 0.9 秒 = 放開 */
 { const spc=Element.prototype.setPointerCapture;Element.prototype.setPointerCapture=function(id){try{spc.call(this,id)}catch(e){}}; }
 const H={on:false,run:0};  /* 共用：鏡頭、模型 */
 /* 每隻手各自的狀態與游標（兩隻手 = 兩個游標，各自點、抓、摸、滑） */
@@ -1347,8 +1382,8 @@ const hctx=hcam.querySelector('canvas').getContext('2d');
 const toClient=(x,y)=>{const r=stage.getBoundingClientRect();return {cx:r.left+x*S,cy:r.top+y*S}};
 function fire(el,type,c,pid=CUR_PID){if(!el)return;const o={bubbles:true,cancelable:true,clientX:c.cx,clientY:c.cy,pointerId:pid,pointerType:'touch',isPrimary:pid===7,button:0,buttons:type==='pointerup'?0:1};
   el.dispatchEvent(type==='click'?new MouseEvent('click',o):new PointerEvent(type,o))}
-const handCtx=()=>!G?'dwell':(G.state==='task'&&['packages','shelf','floor'].includes(G.open))?'grab':(G.state==='task'&&G.open==='bed')?'bed':(G.state==='distraction'&&G.open==='cat')?'pet':(G.state==='distraction'&&G.open==='phone')?'phone':(G.state==='distraction'&&G.open==='computer')?'flap':'dwell';
-const HINT={btn:'👉 停 0.5 秒按下按鈕',grab:'✊ 握拳抓起、張開放下',shelf:'✊ 握拳抓書、左右移、張開放下',floor:'✊ 握拳撿衣服（籃子跟著手走）',bed0:'🖐 手掌往下拍枕頭 3 次',bed1:'🖐 手掌從右往左揮，或雙手往外拉平',bed2:'🖐 手掌往下拍床 3 次',desk:'👉 指著物品停 0.5 秒',pet:'🖐 張開手掌來回摸',phone:'☝️ 食指上下滑',call:'☝️ 食指往右滑接聽',flap:'✋ 手往上揮一下就飛',dwell:'👉 停在物品上就是點擊',hold:'拖到位置後停住不動就放開'};
+const handCtx=()=>!G?'dwell':(G.state==='task'&&G.open==='floor')?'catch':(G.state==='task'&&G.open==='packages')?'lift':(G.state==='task'&&G.open==='shelf')?'grab':(G.state==='task'&&G.open==='bed')?'bed':(G.state==='distraction'&&G.open==='cat')?'pet':(G.state==='distraction'&&G.open==='phone')?'phone':(G.state==='distraction'&&G.open==='computer')?'flap':'dwell';
+const HINT={btn:'👉 停 0.5 秒按下按鈕',grab:'✊ 握拳抓起、張開放下',shelf:'✊ 握拳抓書、左右移、張開放下',catch:'🤲 雙手捧花（或單手張開）移動洗衣籃',lift:'🙌 雙手五指張開放在箱子兩側，抬到門邊',bed0:'🖐 手掌往下拍枕頭 3 次',bed1:'🖐 手掌從右往左揮，或雙手往外拉平',bed2:'🖐 手掌往下拍床 3 次',desk:'👉 指著物品停 0.5 秒',pet:'🖐 張開手掌來回摸',phone:'☝️ 食指上下滑',call:'☝️ 食指往右滑接聽',flap:'✋ 手往上揮一下就飛',dwell:'👉 停在物品上就是點擊',hold:'拖到位置後停住不動就放開'};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function pose(h){const w=h[0];const ext=[[8,6],[12,10],[16,14],[20,18]].map(([t,p])=>dist(h[t],w)>dist(h[p],w)*1.15);
   const n=ext.filter(Boolean).length,pr=dist(h[4],h[8])/Math.max(.001,dist(h[0],h[9]));
@@ -1356,7 +1391,7 @@ function pose(h){const w=h[0];const ext=[[8,6],[12,10],[16,14],[20,18]].map(([t,
 function processHand(h,H=HS[0]){
   CUR_PID=H.pid;H.vis=!!h;
   if(!h){if(H.press)release(H);H.el.classList.remove('on');H.lastY=null;H.P=null;return}
-  const ctx=handCtx(),P=H.P=pose(h),A=HANDCFG.area,src=P.point?h[8]:(ctx==='pet'||ctx==='grab'||ctx==='bed')?h[9]:h[8]; /* 伸出食指指東西時游標永遠在指尖；握拳、張開手掌時才用手掌中心 */ /* 握拳、摸貓用手掌中心當游標，張開／握起時游標不會跳 */
+  const ctx=handCtx(),P=H.P=pose(h),A=HANDCFG.area,src=P.point?h[8]:(ctx==='pet'||ctx==='grab'||ctx==='bed'||ctx==='catch'||ctx==='lift')?h[9]:h[8]; /* 伸出食指指東西時游標永遠在指尖；握拳、張開手掌時才用手掌中心 */ /* 握拳、摸貓用手掌中心當游標，張開／握起時游標不會跳 */
   const tx=VIS.x+Math.max(0,Math.min(1,((1-src.x)-A.x0)/(A.x1-A.x0)))*VIS.w,ty=VIS.y+Math.max(0,Math.min(1,(src.y-A.y0)/(A.y1-A.y0)))*VIS.h;  /* 只對應到看得見的範圍 */
   /* 自適應平滑：手幾乎不動時很穩（濾掉抖動），移動快時跟得上 */
   H.raw={x:tx,y:ty};  /* 沒有平滑的實際位置：雙手動作用這個判斷速度 */
@@ -1377,6 +1412,7 @@ function processHand(h,H=HS[0]){
     if(!H.cool){dwKeep(btn,here,now,H);dwellP=(now-H.dw.t)/HANDCFG.dwellMs;
       if(dwellP>=1){const B0=H.dw;H.dw=null;dwellP=0;H.cool=here;const B=B0?B0.el:btn;fire(B,'pointerdown',c);fire(B,'pointerup',c);fire(B,'click',c);H.el.classList.add('press');setTimeout(()=>H.el.classList.remove('press'),180)}}}
   else if(ctx==='grab')want=H.press?P.n<=1:P.n===0;          /* 收紙箱：握拳抓、張開放 */
+  else if(ctx==='catch'||ctx==='lift')want=false;  /* 接衣服、搬箱子：用雙手動作，單手不按 */
   else if(ctx==='pet')want=H.press?P.n>=3:P.n>=4;       /* 摸貓：張開手掌 = 按住 */
   else if(ctx==='flap'){want=false;                      /* Flappy：手快速往上揮 = 點一下 */
     if(py-H.cur.y>HANDCFG.flapSpeed&&now-H.flapT>HANDCFG.flapCool){H.flapT=now;fire(under,'pointerdown',c);fire(under,'pointerup',c)}}
@@ -1482,8 +1518,26 @@ function assignHands(r){const L=r.landmarks||[],HD=r.handedness||r.handednesses|
 const TWO={pull:[],clap:[],clapT:0};
 function twoHands(){const A=HS[0],Bh=HS[1],now=performance.now();
   Bh.el.classList.toggle('nolab',A.vis&&Bh.vis);  /* 兩個游標都在時，提示文字只顯示在第一個游標 */
-  if(!(A.vis&&Bh.vis&&A.P&&Bh.P)){TWO.pull=[];TWO.clap=[];return}
-  const ctx=handCtx();
+  const ctx=handCtx(),both=A.vis&&Bh.vis&&A.P&&Bh.P;
+  /* ③ 整理地板：雙手捧花（兩手張開、手腕靠近）或只有一隻手時單手張開 → 洗衣籃跟著移動 */
+  if(ctx==='catch'&&FLOOR.setTarget){let sx=null;
+    if(both){if(A.P.n>=3&&Bh.P.n>=3&&dist(A.raw,Bh.raw)<HANDCFG.flowerR)sx=(A.raw.x+Bh.raw.x)/2}
+    else{const one=A.vis&&A.P?A:Bh.vis&&Bh.P?Bh:null;if(one&&one.P.n>=3)sx=one.raw.x}
+    if(sx!==null){const fp=$('#pBody .floorP');if(fp){const r=fp.getBoundingClientRect(),c=toClient(sx,0);FLOOR.setTarget((c.cx-r.left)*900/r.width)}}
+    HS.forEach(s=>s.el.classList.toggle('flower',sx!==null))}
+  /* ④ 收拾紙箱：雙手五指張開放在同一個箱子兩側 → 抬起來，跟著兩手中間移動；到門邊自動放下，兩手分開或握起來就掉回去 */
+  if(ctx==='lift'){const open=both&&A.P.n>=4&&Bh.P.n>=4,mid=both?{x:(A.cur.x+Bh.cur.x)/2,y:(A.cur.y+Bh.cur.y)/2}:null,mc=mid&&toClient(mid.x,mid.y);
+    if(TWO.box){const b=TWO.box;
+      if(!b.isConnected||b.classList.contains('placed')){TWO.box=null}
+      else if(!open||dist(A.cur,Bh.cur)>HANDCFG.liftApart){fire(b,'pointerup',TWO.boxC||mc,9);TWO.box=null}
+      else{fire(b,'pointermove',mc,9);TWO.boxC=mc;const z=$('#pBody .zone'),zr=z&&z.getBoundingClientRect(),br=b.getBoundingClientRect(),cx=br.left+br.width/2,cy=br.top+br.height/2;
+        if(zr&&cx>=zr.left&&cx<=zr.right&&cy>=zr.top&&cy<=zr.bottom){fire(b,'pointerup',mc,9);TWO.box=null;twoFx('🙌 放好！',A,Bh)}}}
+    else if(open){const P=HANDCFG.liftPad*S;const box=[...document.querySelectorAll('#pBody .pbox:not(.placed)')].find(b=>{const r=b.getBoundingClientRect();
+        return [A,Bh].every(h=>{const c=toClient(h.cur.x,h.cur.y);return c.cx>=r.left-P&&c.cx<=r.right+P&&c.cy>=r.top-P&&c.cy<=r.bottom+P})});
+      if(box){TWO.box=box;TWO.boxC=mc;fire(box,'pointerdown',mc,9)}}
+    HS.forEach(s=>s.el.classList.toggle('lifting',!!TWO.box))}
+  else if(TWO.box){TWO.box=null}
+  if(!both){TWO.pull=[];TWO.clap=[];return}
   /* ① 整理床：雙手張開往外拉 = 把棉被拉平 */
   if(ctx==='bed'&&G.task.bed.step===1&&A.P.n>=3&&Bh.P.n>=3){const dx=Math.abs(A.raw.x-Bh.raw.x);TWO.pull.push({d:dx,t:now});TWO.pull=TWO.pull.filter(o=>now-o.t<HANDCFG.pullMs);
     if(dx-Math.min(...TWO.pull.map(o=>o.d))>HANDCFG.pullDist){TWO.pull=[];const q=$('#pBody .quilt');
