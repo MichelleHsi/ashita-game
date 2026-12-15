@@ -579,6 +579,7 @@ function tone(f,dur,type='sine',vol=.12,delay=0,f2){
 const SFX={
   computer_ding:()=>tone(1318,.25,'sine',.2),
   cat_meow:()=>{if(muted)return;MEOW.currentTime=0;MEOW.volume=CONFIG.volume;MEOW.play().catch(()=>{})},
+  cat_whoosh:()=>{if(muted)return;WHOOSH.currentTime=0;WHOOSH.volume=CONFIG.volume;WHOOSH.play().catch(()=>{})},  /* 貓咪躲閃 */
   phone_buzz:()=>{if(muted)return;VIB.currentTime=0;VIB.volume=Math.min(1,CONFIG.volume*CONFIG.vibBoost);VIB.play().catch(()=>{})},
   bump:()=>tone(160,.25,'square',.12,0,70),
   hiss:()=>{if(!AC||muted)return;const n=AC.sampleRate*.7,buf=AC.createBuffer(1,n,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.min(1,i/800)*(1-i/n);
@@ -591,6 +592,7 @@ const SFX={
 };
 const play=id=>SFX[id]&&SFX[id]();
 /* 貓咪音效檔：喵（暗示）、呼嚕（被摸時循環播放，淡入淡出） */
+const WHOOSH=new Audio('assets/sfx/whoosh.mp3');WHOOSH.preload='auto';
 const MEOW=new Audio('assets/sfx/meow.mp3'),PURR=new Audio('assets/sfx/purring-cat.mp3');PURR.loop=true;MEOW.preload=PURR.preload='auto';
 /* 手機音效檔：通知震動、來電鈴聲 */
 const VIB=new Audio('assets/sfx/phone-vibrating.mp3'),RING=new Audio('assets/sfx/phone-ring.mp3');RING.loop=true;VIB.preload=RING.preload='auto';
@@ -1075,7 +1077,7 @@ body.innerHTML=`<div class="pc"><canvas width="1280" height="720"></canvas><div 
     wrap.onpointerleave=()=>over=false;
     const startHiss=()=>{mode='hiss';modeT=C.hissSeconds;D.hiss++;headT=buttT=streak=0;face('hiss');setCls('hiss');say('哈——！',true,C.hissSeconds*1000);play('hiss')};
     const startDodge=()=>{mode='dodge';modeT=C.dodgeSeconds;D.dodge++;headT=buttT=streak=0;
-      face(Math.random()<.5?'normal':'meh');setCls('dodge');
+      face(Math.random()<.5?'normal':'meh');setCls('dodge');SFX.cat_whoosh();
       let nx;do{nx=Math.round((Math.random()*2-1)*C.dodgeRange)}while(Math.abs(nx-offX)<120);offX=nx;wrap.style.transform=`translateX(${offX}px)`;
       say(['……','煩欸','夠了喔','走開啦'][Math.floor(Math.random()*4)],false,C.dodgeSeconds*1000);over=false};
     G.tick=dt=>{
