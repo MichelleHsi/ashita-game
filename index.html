@@ -1330,7 +1330,7 @@ function drawDebug(){if(speed===1)return;const d=$('#debug');d.hidden=false;
 /* ---------- 用手玩：MediaPipe 手部偵測（只在 https 或本機網址可用；Claude 預覽頁會擋鏡頭） ---------- */
 const HANDCFG={lib:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3',
   model:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
-  area:{x0:.15,x1:.85,y0:.15,y1:.85}, smooth:.45, scrollGain:2.4, reelFlip:60, reelVel:7, reelCool:450, tapMove:18,
+  area:{x0:.15,x1:.85,y0:.15,y1:.85}, smooth:.45, scrollGain:2.4, reelFlip:60, reelVel:7, reelCool:450, answerDist:160, answerMs:700, tapMove:18,
   dwellMs:1000, deskDwellMs:800, graceMs:350, patSpeed:14, patCool:280, swipeDist:200, swipeMs:450, stillR:28, holdReleaseMs:900, coolR:40, flapSpeed:16, flapCool:250,
   dragSel:'.book,.quilt:not(.spread),.pbox:not(.placed),.floorP'};  /* 懸停 1 秒 = 按下；拖曳物件按下後靜止 0.9 秒 = 放開 */
 { const spc=Element.prototype.setPointerCapture;Element.prototype.setPointerCapture=function(id){try{spc.call(this,id)}catch(e){}}; }
@@ -1342,7 +1342,7 @@ const toClient=(x,y)=>{const r=stage.getBoundingClientRect();return {cx:r.left+x
 function fire(el,type,c){if(!el)return;const o={bubbles:true,cancelable:true,clientX:c.cx,clientY:c.cy,pointerId:7,pointerType:'touch',isPrimary:true,button:0,buttons:type==='pointerup'?0:1};
   el.dispatchEvent(type==='click'?new MouseEvent('click',o):new PointerEvent(type,o))}
 const handCtx=()=>!G?'dwell':(G.state==='task'&&['packages','shelf','floor'].includes(G.open))?'grab':(G.state==='task'&&G.open==='bed')?'bed':(G.state==='distraction'&&G.open==='cat')?'pet':(G.state==='distraction'&&G.open==='phone')?'phone':(G.state==='distraction'&&G.open==='computer')?'flap':'dwell';
-const HINT={btn:'👉 停 1 秒按下按鈕',grab:'✊ 握拳抓起、張開放下',shelf:'✊ 握拳抓書、左右移、張開放下',floor:'✊ 握拳撿衣服（籃子跟著手走）',bed0:'🖐 手掌往下拍枕頭 3 次',bed1:'🖐 手掌從右往左揮，把棉被拉過去',bed2:'🖐 手掌往下拍床 3 次',desk:'👉 指著物品停 0.8 秒',pet:'🖐 張開手掌來回摸',phone:'☝️ 食指上下滑',flap:'✋ 手往上揮一下就飛',dwell:'👉 停在物品上 1 秒就是點擊',hold:'拖到位置後停住不動就放開'};
+const HINT={btn:'👉 停 1 秒按下按鈕',grab:'✊ 握拳抓起、張開放下',shelf:'✊ 握拳抓書、左右移、張開放下',floor:'✊ 握拳撿衣服（籃子跟著手走）',bed0:'🖐 手掌往下拍枕頭 3 次',bed1:'🖐 手掌從右往左揮，把棉被拉過去',bed2:'🖐 手掌往下拍床 3 次',desk:'👉 指著物品停 0.8 秒',pet:'🖐 張開手掌來回摸',phone:'☝️ 食指上下滑',call:'☝️ 食指往右滑接聽',flap:'✋ 手往上揮一下就飛',dwell:'👉 停在物品上 1 秒就是點擊',hold:'拖到位置後停住不動就放開'};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function pose(h){const w=h[0];const ext=[[8,6],[12,10],[16,14],[20,18]].map(([t,p])=>dist(h[t],w)>dist(h[p],w)*1.15);
   const n=ext.filter(Boolean).length,pr=dist(h[4],h[8])/Math.max(.001,dist(h[0],h[9]));
@@ -1397,6 +1397,13 @@ function processHand(h){
             H.reelAcc=0;H.reelT=now}}
         else{H.reelAcc=0;sc.scrollTop-=dy*HANDCFG.scrollGain}}
       H.lastY=H.cur.y}else{H.lastY=null;H.reelAcc=0}
+    /* 來電畫面：食指往右滑 = 拖動綠色按鈕接聽 */
+    const callKn=ctx==='phone'&&document.querySelector('.callscr .slider .knob');
+    if(callKn&&P.point){H.ch=(H.ch||[]).filter(o=>now-o.t<HANDCFG.answerMs);H.ch.push({x:H.cur.x,t:now});
+      if(H.cur.x-Math.min(...H.ch.map(o=>o.x))>HANDCFG.answerDist){H.ch=[];
+        const r=callKn.getBoundingClientRect(),sr=callKn.parentElement.getBoundingClientRect(),a={cx:r.left+r.width/2,cy:r.top+r.height/2};
+        fire(callKn,'pointerdown',a);for(let k=1;k<=6;k++)fire(callKn,'pointermove',{cx:a.cx+(sr.right-a.cx)*k/6,cy:a.cy});fire(callKn,'pointerup',{cx:sr.right,cy:a.cy})}}
+    else H.ch=[];
     /* 懸停點擊：在同一個地方停 1 秒 */
     const here={x:H.cur.x,y:H.cur.y};
     if(H.press){if(!H.dw||dist(here,H.dw)>HANDCFG.stillR)H.dw={...here,t:now};else{dwellP=(now-H.dw.t)/HANDCFG.holdReleaseMs;if(dwellP>=1){want=false;H.dw=null;H.cool=here}}}
@@ -1411,7 +1418,7 @@ function processHand(h){
           else{fire(T,'pointerdown',c);fire(T,'pointerup',c);fire(T,'click',c);H.cool=here;hcur.classList.add('press');setTimeout(()=>hcur.classList.remove('press'),180)}}}
       else dwellP=0}
   }
-  hcur.style.setProperty('--p',Math.max(0,Math.min(1,dwellP)));hcur.classList.toggle('flip',H.cur.x>VIS.x+VIS.w-260);hcur.querySelector('b').textContent=btn?HINT.btn:H.press&&ctx!=='grab'&&ctx!=='pet'?HINT.hold:ctx==='grab'?(HINT[G.open]||HINT.grab):ctx==='bed'?(HINT['bed'+G.task.bed.step]||HINT.dwell):(ctx==='dwell'&&G&&G.state==='task'&&G.open==='desk')?HINT.desk:HINT[ctx];
+  hcur.style.setProperty('--p',Math.max(0,Math.min(1,dwellP)));hcur.classList.toggle('flip',H.cur.x>VIS.x+VIS.w-260);hcur.querySelector('b').textContent=btn?HINT.btn:(ctx==='phone'&&document.querySelector('.callscr .slider'))?HINT.call:H.press&&ctx!=='grab'&&ctx!=='pet'?HINT.hold:ctx==='grab'?(HINT[G.open]||HINT.grab):ctx==='bed'?(HINT['bed'+G.task.bed.step]||HINT.dwell):(ctx==='dwell'&&G&&G.state==='task'&&G.open==='desk')?HINT.desk:HINT[ctx];
   const hs=under&&under.closest('.hs');if(hs!==H.hoverHs){if(H.hoverHs)H.hoverHs.dispatchEvent(new MouseEvent('mouseleave'));if(hs)hs.dispatchEvent(new MouseEvent('mouseenter'));H.hoverHs=hs}
   if(under!==H.hoverEl){if(H.hoverEl)fire(H.hoverEl,'pointerleave',c);H.hoverEl=under}
   if(want&&!H.press){H.press=true;H.downEl=under;H.moved=0;hcur.classList.add('press');fire(under,'pointerdown',c)}
