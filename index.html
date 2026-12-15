@@ -11,12 +11,13 @@
 /* VOICE: 療癒、帶點自嘲的小房間
    IDEA: 一間亂房間 + 一張便利商店熱感應紙收據
    PICTURE: 1280×720 的房間舞台本身就是畫面
-   COLOUR and TYPE: 奶茶牆、木地板、干擾物用霓虹紅藍；Noto Sans TC + 等寬收據字
+   COLOUR and TYPE: 奶茶牆、木地板、干擾物用霓虹紅藍；851手書き雑フォント（手寫）+ 等寬收據字
    LAYOUT: 舞台等比縮放置中，四周深色留邊 */
 :root{color-scheme:light dark;--edge:light-dark(#2b2622,#141110);--wall:#efe2cf;--floor:#c99d72;--ink:#2d2520;--soft:#7a6a5d;--hot:#ff4d5e;--glow:#38c6f4;--paper:#fbfaf5}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--edge);overflow:hidden;font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;color:var(--ink)}
+@font-face{font-family:"851tegaki";src:url(assets/851tegaki.woff2) format("woff2");font-display:swap}  /* 851手書き雑フォント（只收錄遊戲用到的字） */
+html,body{margin:0;height:100%;background:var(--edge);overflow:hidden;font:16px/1.5 "851tegaki","Noto Sans TC",system-ui,sans-serif;color:var(--ink)}
 button{font:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -57,7 +58,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .hs:hover::after{opacity:1}
 .hs.done{cursor:default;box-shadow:none!important;background:none!important}
 .hs.done::after{display:none}
-.hs.done.first::before{content:"✓";position:absolute;left:calc(50% - 16px);top:-12px;width:32px;height:32px;border-radius:50%;background:#3fae6a;color:#fff;font:700 20px/32px "Noto Sans TC";text-align:center;z-index:4}
+.hs.done.first::before{content:"✓";position:absolute;left:calc(50% - 16px);top:-12px;width:32px;height:32px;border-radius:50%;background:#3fae6a;color:#fff;font:700 20px/32px "851tegaki","Noto Sans TC";text-align:center;z-index:4}
 .locked .hs{pointer-events:none}
 .tvsvg,.catsvg{position:absolute;pointer-events:none;overflow:visible}
 .tvsvg{left:0;top:0;width:180px;height:110px}
@@ -72,13 +73,13 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 @keyframes flash{20%,80%{opacity:1}}
 .pcglow{left:9px;top:9px;width:90px;height:103px;border-radius:4px;background:#fff;box-shadow:0 0 30px #fff,0 0 70px var(--glow)}
 .phglow{left:17px;top:10px;width:22px;height:38px;border-radius:5px;background:#d6f0ff;box-shadow:0 0 16px var(--glow),0 0 30px var(--glow);transform:rotate(10deg)}
-.badge{position:absolute;right:-8px;top:-12px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--hot);color:#fff;font:700 13px/22px "Noto Sans TC";text-align:center;display:none;z-index:3}
+.badge{position:absolute;right:-8px;top:-12px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--hot);color:#fff;font:700 13px/22px "851tegaki","Noto Sans TC";text-align:center;display:none;z-index:3}
 .badge.on{display:block}
 </style>
 
 <style>
 #hud{position:absolute;inset:0;pointer-events:none;z-index:20}
-#timer{position:absolute;left:540px;top:calc(var(--vy) + 16px);width:200px;height:56px;border-radius:28px;background:#2d2520;color:#fff;font:700 34px/56px "Noto Sans Mono",monospace;text-align:center;letter-spacing:2px}
+#timer{position:absolute;left:540px;top:calc(var(--vy) + 16px);width:200px;height:56px;border-radius:28px;background:#2d2520;color:#fff;font:700 34px/56px "851tegaki","Noto Sans Mono",monospace;text-align:center;letter-spacing:2px}
 #timer.warn{background:var(--hot)}
 #tasklist{position:absolute;left:calc(var(--vx) + 20px);top:calc(var(--vy) + 20px);width:240px;margin:0;padding:12px 16px;list-style:none;background:rgba(255,253,248,.92);border-radius:14px;font-size:16px;box-shadow:0 4px 0 rgba(0,0,0,.08)}
 #tasklist li{line-height:1.6}
@@ -92,7 +93,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 #panel{position:absolute;left:190px;top:88px;width:900px;height:560px;background:#fffaf2;border-radius:22px;z-index:31;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
 #panel header{height:56px;display:flex;align-items:center;gap:14px;padding:0 20px;background:#f3e3cc}
 #panel h2{margin:0;font-size:22px}
-#pProg{font:700 18px "Noto Sans Mono",monospace;color:var(--soft)}
+#pProg{font:700 18px "851tegaki","Noto Sans Mono",monospace;color:var(--soft)}
 #pHint{flex:1;color:var(--soft);font-size:15px}
 #leaveBtn{border:0;background:#2d2520;color:#fff;border-radius:22px;height:40px;padding:0 18px}
 #pBody{position:relative;width:900px;height:504px}
@@ -142,7 +143,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 #dscreen{position:absolute;inset:0;z-index:40;overflow:visible}
 .liedim{position:absolute;inset:0;background:rgba(0,0,0,.65);cursor:pointer;animation:lieIn .8s ease-out}
 @keyframes lieIn{from{background:rgba(0,0,0,0)}}
-.zzz{position:absolute;left:200px;top:330px;color:#fff;font:900 46px "Noto Sans Mono",monospace;opacity:.85}
+.zzz{position:absolute;left:200px;top:330px;color:#fff;font:900 46px "851tegaki","Noto Sans Mono",monospace;opacity:.85}
 .zzz span{display:inline-block;animation:zfloat 2.4s ease-in-out infinite}
 .zzz span:nth-child(2){font-size:36px;animation-delay:.4s}.zzz span:nth-child(3){font-size:28px;animation-delay:.8s}
 @keyframes zfloat{0%{transform:translateY(0);opacity:0}30%{opacity:1}100%{transform:translateY(-60px);opacity:0}}
@@ -172,7 +173,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .pcmsg{color:#ffd36b;font-weight:700}
 .bub{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#7fe0ff 35%,#3a7bff);box-shadow:0 0 22px #4cc9f0;cursor:pointer;animation:pop .2s}
 @keyframes pop{from{transform:scale(.3)}}
-.lvl{position:absolute;left:0;right:0;top:300px;text-align:center;font:900 90px "Noto Sans TC";color:#ffd36b;text-shadow:0 0 30px #ff9f1c;animation:lvl 1s forwards;pointer-events:none}
+.lvl{position:absolute;left:0;right:0;top:300px;text-align:center;font:900 90px "851tegaki","Noto Sans TC";color:#ffd36b;text-shadow:0 0 30px #ff9f1c;animation:lvl 1s forwards;pointer-events:none}
 @keyframes lvl{to{opacity:0;transform:translateY(-60px)}}
 .catroom{position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,#ffe8d6,#f3c6a5)}
 .bigcat{position:absolute;left:390px;top:200px;width:500px;height:364px;touch-action:none;-webkit-user-drag:none}
@@ -350,7 +351,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 <style>
 .overlay{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #titleScreen{background:rgba(239,226,207,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#titleScreen h1{margin:0;font:900 96px/1.05 "Noto Sans TC";letter-spacing:4px;color:#2d2520}
+#titleScreen h1{margin:0;font:900 96px/1.05 "851tegaki","Noto Sans TC";letter-spacing:4px;color:#2d2520}
 #titleScreen .logo{display:block;height:215px;width:auto;margin:0 auto -8px}
 #titleScreen .subt{font-size:24px;margin:14px 0 36px;color:#5b4a3d}
 .bigbtn{border:0;border-radius:40px;height:72px;padding:0 64px;background:#2d2520;color:#fff;font-size:28px;font-weight:700;box-shadow:0 6px 0 #000}
@@ -360,13 +361,13 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .handcur.on{display:block}
 .handcur::before{content:'';position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(#ffd36b calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 22px,#000 23px);mask:radial-gradient(circle,transparent 22px,#000 23px)}.handcur.press{background:#ffd36b;transform:scale(.8)}
 .handon #leaveBtn,.handon #backBtn{transform:scale(1.25);transform-origin:100% 100%}.handon #leaveBtn{transform-origin:100% 0}
-.handcur.flip b{left:auto;right:30px}.handcur b{position:absolute;left:30px;top:-6px;white-space:nowrap;background:#2d2520;color:#fff;font:600 13px "Noto Sans TC";padding:3px 9px;border-radius:10px}
+.handcur.flip b{left:auto;right:30px}.handcur b{position:absolute;left:30px;top:-6px;white-space:nowrap;background:#2d2520;color:#fff;font:600 13px "851tegaki","Noto Sans TC";padding:3px 9px;border-radius:10px}
 .handcam{position:absolute;left:calc(var(--vx) + 12px);bottom:calc(var(--vy) + 12px);width:176px;height:132px;border-radius:12px;overflow:hidden;z-index:119;pointer-events:none;box-shadow:0 0 0 3px rgba(255,255,255,.8);background:#000;display:none}
 .handcam.on{display:block}.handcam video,.handcam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 .soundbtn{margin-top:10px;border:1px solid #6f5f52;background:transparent;border-radius:18px;height:36px;padding:0 16px;color:#5b4a3d}
 #intro{background:rgba(20,14,10,.35);color:#fff;pointer-events:all}
 #intro p{font-size:30px;font-weight:700;margin:0 0 10px;text-shadow:0 2px 8px #000}
-#count{font:900 180px/1 "Noto Sans Mono",monospace;text-shadow:0 4px 20px #000}
+#count{font:900 180px/1 "851tegaki","Noto Sans Mono",monospace;text-shadow:0 4px 20px #000}
 #small{background:rgba(20,14,10,.9);color:#fff;z-index:90;font-size:26px;gap:20px}
 </style>
 <div id="titleScreen" class="overlay">
@@ -382,7 +383,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 <div id="intro" class="overlay" hidden><p>幫他整理房間：床、書櫃、地板、紙箱、書桌</p><div id="count">3</div></div>
 
 <style>
-#nameIn{width:340px;height:50px;border-radius:25px;border:2px solid #6f5f52;padding:0 20px;font:18px "Noto Sans TC";text-align:center;margin-bottom:22px;background:#fffaf2;color:#2d2520}
+#nameIn{width:340px;height:50px;border-radius:25px;border:2px solid #6f5f52;padding:0 20px;font:18px "851tegaki","Noto Sans TC";text-align:center;margin-bottom:22px;background:#fffaf2;color:#2d2520}
 #nameIn:focus{outline:3px solid var(--glow)}
 #result{background:rgba(30,24,20,.78);z-index:70;display:block}
 /* RWD：視窗比例特殊時，全螢幕背景延伸到補邊區，顏色才會連貫 */
@@ -409,7 +410,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .barcode{display:flex;justify-content:center;align-items:stretch;height:38px;margin:10px 0 2px;gap:0}
 .barcode i{display:block;background:#222}
 .bcno{text-align:center;font-size:11px;letter-spacing:4px;color:#555}
-#receipt{width:420px;margin:0 auto;background:linear-gradient(90deg,#f3f1ea,var(--paper) 8%,var(--paper) 92%,#f3f1ea);color:#222;font:15px/1.55 "Noto Sans Mono","Noto Sans TC",monospace;padding:22px 24px 26px;text-align:left;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:printIn .6s ease-out;cursor:default}
+#receipt{width:420px;margin:0 auto;background:linear-gradient(90deg,#f3f1ea,var(--paper) 8%,var(--paper) 92%,#f3f1ea);color:#222;font:15px/1.55 "Noto Sans Mono","851tegaki","Noto Sans TC",monospace;padding:22px 24px 26px;text-align:left;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:printIn .6s ease-out;cursor:default}
 #receipt::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:linear-gradient(-45deg,transparent 7px,var(--paper) 0) 0 0/14px 10px,linear-gradient(45deg,transparent 7px,var(--paper) 0) 0 0/14px 10px}
 @keyframes printIn{from{transform:translateY(-120px);opacity:0}}
 .shop{text-align:center;font-weight:700;font-size:20px}
@@ -1001,12 +1002,12 @@ body.innerHTML=`<div class="pc"><canvas width="1280" height="720"></canvas><div 
       x.save();x.translate(C.birdX,y);x.rotate(st==='ready'?0:Math.max(-.45,Math.min(1.2,vy/600)));
       if(BIRD.complete){const h=C.birdH,w=h*BIRD.naturalWidth/BIRD.naturalHeight;x.drawImage(BIRD,-w/2,-h/2,w,h)}
       x.restore();
-      x.textAlign='center';x.lineJoin='round';x.font='900 72px "Noto Sans TC",sans-serif';x.lineWidth=8;x.strokeStyle='#2d2520';x.fillStyle='#fff';
+      x.textAlign='center';x.lineJoin='round';x.font='900 72px "851tegaki","Noto Sans TC",sans-serif';x.lineWidth=8;x.strokeStyle='#2d2520';x.fillStyle='#fff';
       x.strokeText(score,640,110);x.fillText(score,640,110);
-      x.font='700 30px "Noto Sans TC",sans-serif';x.lineWidth=6;
+      x.font='700 30px "851tegaki","Noto Sans TC",sans-serif';x.lineWidth=6;
       const say=(t,yy)=>{x.strokeText(t,640,yy);x.fillText(t,640,yy)};
       if(st==='ready')say('點一下、空白鍵或 ↑ 起飛',440);
-      if(st==='dead'){say(`撞到了！這局 ${score} 分`,300);x.font='700 24px "Noto Sans TC",sans-serif';say(msg,350);if(deadT>=C.restartDelay)say('點一下再玩一局',400)}
+      if(st==='dead'){say(`撞到了！這局 ${score} 分`,300);x.font='700 24px "851tegaki","Noto Sans TC",sans-serif';say(msg,350);if(deadT>=C.restartDelay)say('點一下再玩一局',400)}
     };
     draw();
   },
