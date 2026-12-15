@@ -382,6 +382,19 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .handcam{position:absolute;left:calc(var(--vx) + 12px);bottom:calc(var(--vy) + 12px);width:176px;height:132px;border-radius:12px;overflow:hidden;z-index:119;pointer-events:none;box-shadow:0 0 0 3px rgba(255,255,255,.8);background:#000;display:none}
 .handcam.on{display:block}.handcam video,.handcam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 .soundbtn{width:150px;margin-top:10px;border:1px solid #6f5f52;background:transparent;border-radius:18px;height:36px;padding:0;white-space:nowrap;color:#5b4a3d}
+/* 載入畫面：大大的 slogan（饅頭黑體 MantouSans，只收錄 slogan 用到的字） */
+@font-face{font-family:"MantouSans";src:url(assets/mantou.woff2) format("woff2")}
+#loading{background:#efe2cf;pointer-events:all;z-index:95}
+#loading .slogan{display:flex;flex-direction:column;align-items:center;font:120px/1.18 "MantouSans","851tegaki","Noto Sans TC";color:#2d2520;letter-spacing:4px;text-shadow:3px 3px 0 rgba(0,0,0,.3)}
+#loading .slogan span{animation:sloganIn .5s cubic-bezier(.3,1.5,.6,1) both}
+#loading .slogan span:nth-child(2){animation-delay:.18s}
+#loading .slogan b{font-weight:inherit;color:#e0402f;display:inline-block;animation:sloganPulse .8s ease-in-out .6s infinite alternate}
+@keyframes sloganIn{from{transform:translateY(30px) scale(.8);opacity:0}to{transform:none;opacity:1}}
+@keyframes sloganPulse{to{transform:scale(1.15) rotate(-4deg)}}
+#loading .lbar{margin-top:44px;width:420px;height:22px;border:3px solid #5b3a26;border-radius:14px;overflow:hidden;background:#fffaf2}
+#loading .lbar i{display:block;height:100%;width:0;background:#f1c77a;border-radius:10px}
+#loading.go .lbar i{width:100%;transition:width var(--ld,2.4s) ease-in-out}
+#loading .ltxt{margin-top:12px;font-size:20px;color:#6f5f52}
 #intro{background:rgba(20,14,10,.35);color:#fff;pointer-events:all}
 #intro p{font-size:30px;font-weight:700;margin:0 0 10px;text-shadow:0 2px 8px #000}
 #count{font:900 180px/1 "851tegaki","Noto Sans Mono",monospace;text-shadow:0 4px 20px #000}
@@ -396,6 +409,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
   <button class="soundbtn" id="handBtn">用手玩</button>
   <div class="tiny" id="handSt">鏡頭畫面只在你的電腦上分析，不會上傳</div>
 </div>
+<div id="loading" class="overlay" hidden><div class="slogan"><span>得在<b>3</b>點前</span><span>把房間整理完！！</span></div><div class="lbar"><i></i></div><div class="ltxt">載入中…</div></div>
 <div id="intro" class="overlay" hidden><p>幫他整理房間：床、書櫃、地板、紙箱、書桌</p><div id="count">3</div></div>
 
 <style>
@@ -412,6 +426,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .tvScene{box-shadow:0 0 0 900px #0b0b0d}
 #titleScreen{box-shadow:0 0 0 900px rgba(239,226,207,.72)}
 #intro{box-shadow:0 0 0 900px rgba(20,14,10,.35)}
+#loading{box-shadow:0 0 0 900px #efe2cf}
 #small{box-shadow:0 0 0 900px rgba(20,14,10,.9)}
 #result{box-shadow:0 0 0 900px rgba(30,24,20,.78)}
 #rscroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:46px 0 90px;scrollbar-width:thin}
@@ -460,6 +475,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 const CONFIG = {
   rwdCrop: 0.06,   /* RWD：視窗比例跟 16:9 不同時，每邊最多裁掉 6%；超過的部分用模糊房間補滿 */
   roundSeconds: 180, introSeconds: 3, warnSeconds: 30, taskDoneDelay: 0.8, debugSpeed: 10,
+  loadingSeconds: 2.4,   // 按下開始後，slogan 載入畫面顯示幾秒
   /* 座標以 1280×720 舞台為準；rects = 可點範圍，clean = 完成後換成乾淨版的範圍 */
   hotspots: {
     bed:{type:'task',label:'床',rects:[[0,402,288,250],[288,402,74,188]]},
@@ -696,11 +712,16 @@ $('#startBtn').onclick=()=>{
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
   newGame(); $('#titleScreen').hidden=true; G.state='intro';
   G.name=$('#nameIn').value.trim()||'拖延的客人'; G.no=String(1+Math.floor(Math.random()*9999)).padStart(4,'0'); G.date=new Date();
-  stage.classList.add('locked'); $('#intro').hidden=false;
-  let n=CONFIG.introSeconds; $('#count').textContent=n;
-  const iv=setInterval(()=>{n--; if(n>0){$('#count').textContent=n;return}
-    clearInterval(iv); $('#intro').hidden=true; stage.classList.remove('locked');
-    G.state='room'; G.t0=performance.now(); G.t=0; log('system',null,'start');},1000);
+  stage.classList.add('locked');
+  /* 載入畫面（slogan＋進度條）→ 3‑2‑1 倒數 → 開始 */
+  const L=$('#loading'),ld=CONFIG.loadingSeconds; L.style.setProperty('--ld',ld+'s'); L.classList.remove('go'); L.hidden=false;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>L.classList.add('go')));
+  setTimeout(()=>{ L.hidden=true; $('#intro').hidden=false;
+    let n=CONFIG.introSeconds; $('#count').textContent=n;
+    const iv=setInterval(()=>{n--; if(n>0){$('#count').textContent=n;return}
+      clearInterval(iv); $('#intro').hidden=true; stage.classList.remove('locked');
+      G.state='room'; G.t0=performance.now(); G.t=0; log('system',null,'start');},1000);
+  }, ld*1000);
 };
 function timeUp(){
   G.t=R;
