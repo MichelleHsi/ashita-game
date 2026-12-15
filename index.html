@@ -377,7 +377,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
   <button class="bigbtn" id="startBtn">開始</button>
   <div class="tiny">建議開啟聲音</div>
   <button class="soundbtn" id="soundBtn">聲音：開</button>
-  <button class="soundbtn" id="handBtn">✋ 用手玩（開鏡頭）</button>
+  <button class="soundbtn" id="handBtn">用手玩</button>
   <div class="tiny" id="handSt">鏡頭畫面只在你的電腦上分析，不會上傳</div>
 </div>
 <div id="intro" class="overlay" hidden><p>幫他整理房間：床、書櫃、地板、紙箱、書桌</p><div id="count">3</div></div>
@@ -1385,7 +1385,7 @@ async function enableHand(){
       const mk=H.mk=d=>mp.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:HANDCFG.model,delegate:d},runningMode:'VIDEO',numHands:1});
       try{H.lm=await mk('GPU')}catch(e){H.lm=await mk('CPU');H.cpu=true}}
     catch(e){hcam.classList.remove('on');video.srcObject=null;H.busy=false;bt.disabled=false;st.textContent='手部偵測載入失敗，請確認網路後再試一次。';H.stream.getTracks().forEach(t=>t.stop());H.stream=null;return}}
-  H.on=true;H.busy=false;bt.disabled=false;hcam.classList.add('on');document.body.classList.add('handon');bt.textContent='✋ 已開啟用手玩（點一下關閉）';st.textContent='把手舉到鏡頭前，食指就是游標，停在物品上 1 秒就是點擊。';
+  H.on=true;H.busy=false;bt.disabled=false;hcam.classList.add('on');document.body.classList.add('handon');bt.textContent='已開啟用手玩';st.textContent='把手舉到鏡頭前，食指就是游標，停在物品上 1 秒就是點擊。';
   const run=++H.run;let last=-1,lastTs=0,errN=0;
   const loop=()=>{if(!H.on||run!==H.run)return;requestAnimationFrame(loop);if(video.readyState<2||video.currentTime===last)return;last=video.currentTime;
     let h=null;const ts=Math.max(performance.now(),lastTs+1);lastTs=ts;
@@ -1400,7 +1400,7 @@ function disableHand(){document.body.classList.remove('handon');
   if(H.hoverHs){H.hoverHs.dispatchEvent(new MouseEvent('mouseleave'));H.hoverHs=null}
   if(H.stream){H.stream.getTracks().forEach(t=>t.stop());H.stream=null}
   hcam.querySelector('video').srcObject=null;hcam.classList.remove('on');hcur.classList.remove('on','press');
-  $('#handBtn').textContent='✋ 用手玩（開鏡頭）';$('#handSt').textContent='已關閉鏡頭，現在用滑鼠玩。';
+  $('#handBtn').textContent='用手玩';$('#handSt').textContent='已關閉鏡頭，現在用滑鼠玩。';
 }
 $('#handBtn').onclick=()=>H.on?disableHand():enableHand();
 if(location.hash==='#handtest'){window.__hand=processHand;window.__G=()=>G;window.__H=H}
