@@ -25,7 +25,8 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 <body>
 <style>
 #viewport{position:fixed;inset:0;overflow:hidden}
-#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:var(--wall);user-select:none;-webkit-user-select:none;touch-action:none}
+#bgfill{position:fixed;inset:-40px;background:url(assets/room_empty.webp) center/cover;filter:blur(24px) brightness(.92)}
+#stage{--vx:0px;--vy:0px;--ph:1;position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:visible;background:var(--wall);user-select:none;-webkit-user-select:none;touch-action:none}
 .roombg{position:absolute;left:-5px;top:0;width:1290px;height:720px;background:url(assets/room_empty.webp) 0 0/1290px 720px}
 .ly{position:absolute;pointer-events:none;transition:opacity .5s,filter .15s}
 .ly.off{opacity:0}
@@ -39,7 +40,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 #ly-cat.cue{animation:wiggle 1.6s}
 .hs.soft.hover{box-shadow:none;background:none}
 </style>
-<div id="viewport"><div id="stage">
+<div id="bgfill"></div><div id="viewport"><div id="stage">
   <div id="room">
     <div class="roombg"></div><div id="layers"></div>
     <div id="hotspots"></div>
@@ -73,9 +74,9 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 
 <style>
 #hud{position:absolute;inset:0;pointer-events:none;z-index:20}
-#timer{position:absolute;left:540px;top:16px;width:200px;height:56px;border-radius:28px;background:#2d2520;color:#fff;font:700 34px/56px "Noto Sans Mono",monospace;text-align:center;letter-spacing:2px}
+#timer{position:absolute;left:540px;top:calc(var(--vy) + 16px);width:200px;height:56px;border-radius:28px;background:#2d2520;color:#fff;font:700 34px/56px "Noto Sans Mono",monospace;text-align:center;letter-spacing:2px}
 #timer.warn{background:var(--hot)}
-#tasklist{position:absolute;left:20px;top:20px;width:240px;margin:0;padding:12px 16px;list-style:none;background:rgba(255,253,248,.92);border-radius:14px;font-size:16px;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+#tasklist{position:absolute;left:calc(var(--vx) + 20px);top:calc(var(--vy) + 20px);width:240px;margin:0;padding:12px 16px;list-style:none;background:rgba(255,253,248,.92);border-radius:14px;font-size:16px;box-shadow:0 4px 0 rgba(0,0,0,.08)}
 #tasklist li{line-height:1.6}
 #tasklist li.ok{color:#8a8a8a;text-decoration:line-through}
 #hud.hidden{display:none}
@@ -134,7 +135,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 <div id="panel" hidden><header><h2 id="pTitle"></h2><span id="pProg"></span><span id="pHint"></span><button id="leaveBtn">先放著</button></header><div id="pBody"></div></div>
 
 <style>
-#dscreen{position:absolute;inset:0;z-index:40;overflow:hidden}
+#dscreen{position:absolute;inset:0;z-index:40;overflow:visible}
 .liedim{position:absolute;inset:0;background:rgba(0,0,0,.65);cursor:pointer;animation:lieIn .8s ease-out}
 @keyframes lieIn{from{background:rgba(0,0,0,0)}}
 .zzz{position:absolute;left:200px;top:330px;color:#fff;font:900 46px "Noto Sans Mono",monospace;opacity:.85}
@@ -147,11 +148,11 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .bedmenu button:hover:not(:disabled){background:#f1e4d2}
 .bedmenu button:disabled{color:#9a8c80;font-size:14px}
 #dBody{position:absolute;inset:0}
-#backBtn{position:absolute;right:24px;bottom:22px;width:140px;height:44px;border:1px solid rgba(255,255,255,.4);border-radius:22px;background:rgba(0,0,0,.28);color:rgba(255,255,255,.8);font-size:15px;z-index:5}
+#backBtn{position:absolute;right:calc(var(--vx) + 24px);bottom:calc(var(--vy) + 22px);width:140px;height:44px;border:1px solid rgba(255,255,255,.4);border-radius:22px;background:rgba(0,0,0,.28);color:rgba(255,255,255,.8);font-size:15px;z-index:5}
 #backBtn:hover{background:rgba(0,0,0,.55);color:#fff}
 .pc{position:absolute;inset:0;background:#cdeefe}
 .pc canvas{position:absolute;inset:0;width:1280px;height:720px;cursor:pointer;touch-action:none}
-.lb{position:absolute;right:24px;top:24px;width:290px;padding:14px 16px;border-radius:16px;background:rgba(255,253,248,.92);color:#2d2520;box-shadow:0 6px 0 rgba(0,0,0,.08);pointer-events:none}
+.lb{position:absolute;right:calc(var(--vx) + 24px);top:calc(var(--vy) + 24px);width:290px;padding:14px 16px;border-radius:16px;background:rgba(255,253,248,.92);color:#2d2520;box-shadow:0 6px 0 rgba(0,0,0,.08);pointer-events:none}
 .lb h3{margin:0 0 6px;font-size:17px}
 .lb ol{margin:0;padding:0;list-style:none;font-size:15px}
 .lb li{display:grid;grid-template-columns:26px 1fr auto;gap:6px;line-height:1.75}
@@ -162,7 +163,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .lb li.empty{color:#b5a99d}
 .lb li span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .lb .lbs{font-size:13px;color:#7a6a5d;margin-top:6px}
-.pcbar{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;gap:30px;padding:0 30px;color:#fff;background:rgba(255,255,255,.06);font-size:20px}
+.pcbar{position:absolute;left:var(--vx);right:var(--vx);top:var(--vy);height:64px;display:flex;align-items:center;gap:30px;padding:0 30px;color:#fff;background:rgba(255,255,255,.06);font-size:20px}
 .pcbar b{font-size:26px}
 .pcmsg{color:#ffd36b;font-weight:700}
 .bub{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#7fe0ff 35%,#3a7bff);box-shadow:0 0 22px #4cc9f0;cursor:pointer;animation:pop .2s}
@@ -188,7 +189,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .cbub.red{background:#ff5a5f;color:#fff}.cbub.red::after{border-top-color:#ff5a5f}
 @keyframes bubIn{from{transform:scale(.4);opacity:0}}
 .phoneScene{position:absolute;inset:0;background:#2b2724}
-.phoneframe{position:absolute;left:455px;top:14px;width:370px;height:692px;border-radius:56px;background:#0d0d0f;padding:11px;box-shadow:0 0 0 2px #3a3a3e,0 20px 50px rgba(0,0,0,.5)}
+.phoneframe{position:absolute;left:455px;top:calc(var(--vy) + 14px);transform:scale(var(--ph));transform-origin:50% 0;width:370px;height:692px;border-radius:56px;background:#0d0d0f;padding:11px;box-shadow:0 0 0 2px #3a3a3e,0 20px 50px rgba(0,0,0,.5)}
 .pscreen{position:absolute;inset:11px;border-radius:46px;overflow:hidden;background:#fff;font-family:-apple-system,"SF Pro Text","PingFang TC","Noto Sans TC",sans-serif}
 .island{position:absolute;left:50%;top:11px;width:112px;height:33px;margin-left:-56px;border-radius:20px;background:#000;z-index:9}
 .sbar{position:absolute;left:0;right:0;top:0;height:50px;padding:16px 30px 0 36px;display:flex;justify-content:space-between;font-weight:600;font-size:16px;color:#000;z-index:8;pointer-events:none}
@@ -354,7 +355,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .handcur.on{display:block}
 .handcur::before{content:'';position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(#ffd36b calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 22px,#000 23px);mask:radial-gradient(circle,transparent 22px,#000 23px)}.handcur.press{background:#ffd36b;transform:scale(.8)}
 .handcur b{position:absolute;left:30px;top:-6px;white-space:nowrap;background:#2d2520;color:#fff;font:600 13px "Noto Sans TC";padding:3px 9px;border-radius:10px}
-.handcam{position:absolute;left:12px;bottom:12px;width:176px;height:132px;border-radius:12px;overflow:hidden;z-index:119;pointer-events:none;box-shadow:0 0 0 3px rgba(255,255,255,.8);background:#000;display:none}
+.handcam{position:absolute;left:calc(var(--vx) + 12px);bottom:calc(var(--vy) + 12px);width:176px;height:132px;border-radius:12px;overflow:hidden;z-index:119;pointer-events:none;box-shadow:0 0 0 3px rgba(255,255,255,.8);background:#000;display:none}
 .handcam.on{display:block}.handcam video,.handcam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 .soundbtn{margin-top:10px;border:1px solid #6f5f52;background:transparent;border-radius:18px;height:36px;padding:0 16px;color:#5b4a3d}
 #intro{background:rgba(20,14,10,.35);color:#fff;pointer-events:all}
@@ -378,6 +379,17 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 #nameIn{width:340px;height:50px;border-radius:25px;border:2px solid #6f5f52;padding:0 20px;font:18px "Noto Sans TC";text-align:center;margin-bottom:22px;background:#fffaf2;color:#2d2520}
 #nameIn:focus{outline:3px solid var(--glow)}
 #result{background:rgba(30,24,20,.78);z-index:70;display:block}
+/* RWD：視窗比例特殊時，全螢幕背景延伸到補邊區，顏色才會連貫 */
+#dim{box-shadow:0 0 0 900px rgba(20,14,10,.5)}
+.liedim{box-shadow:0 0 0 900px rgba(0,0,0,.65)}
+.pc{box-shadow:0 0 0 900px #cdeefe}
+.catroom{box-shadow:0 0 0 900px #f3c6a5}
+.phoneScene{box-shadow:0 0 0 900px #2b2724}
+.tvScene{box-shadow:0 0 0 900px #0b0b0d}
+#titleScreen{box-shadow:0 0 0 900px rgba(239,226,207,.72)}
+#intro{box-shadow:0 0 0 900px rgba(20,14,10,.35)}
+#small{box-shadow:0 0 0 900px rgba(20,14,10,.9)}
+#result{box-shadow:0 0 0 900px rgba(30,24,20,.78)}
 #rscroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:46px 0 90px;scrollbar-width:thin}
 #rscroll::-webkit-scrollbar{width:8px}#rscroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:4px}
 .scrollhint{position:absolute;left:calc(50% + 254px);top:calc(50% + 46px);color:#fff;font-size:16px;text-shadow:0 2px 6px #000;pointer-events:none;transition:opacity .3s;animation:hintBob 1.6s ease-in-out infinite}
@@ -422,6 +434,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 {
 /* ============ CONFIG：所有遊戲數值都在這裡 ============ */
 const CONFIG = {
+  rwdCrop: 0.06,   /* RWD：視窗比例跟 16:9 不同時，每邊最多裁掉 6%；超過的部分用模糊房間補滿 */
   roundSeconds: 180, introSeconds: 3, warnSeconds: 30, taskDoneDelay: 0.8, debugSpeed: 10,
   /* 座標以 1280×720 舞台為準；rects = 可點範圍，clean = 完成後換成乾淨版的範圍 */
   hotspots: {
@@ -492,9 +505,17 @@ const speed=location.hash==='#debug'?CONFIG.debugSpeed:1;
 let S=1, G=null, lastNow=performance.now();
 
 /* ---------- 縮放 ---------- */
+/* RWD：畫面放大到填滿視窗（不留黑框），最多裁掉每邊 6%；
+   貼邊的介面（計時器、清單、按鈕…）會跟著可見範圍內縮。比例差太多時，剩下的邊用模糊房間補滿 */
+const VIS={x:0,y:0,w:1280,h:720};
 function fit(){
-  S=Math.min(innerWidth/1280, innerHeight/720);
-  stage.style.transform=`translate(${(innerWidth-1280*S)/2}px,${(innerHeight-720*S)/2}px) scale(${S})`;
+  const W=innerWidth,Hh=innerHeight,fitS=Math.min(W/1280,Hh/720),coverS=Math.max(W/1280,Hh/720);
+  S=Math.min(coverS,fitS/(1-2*CONFIG.rwdCrop));
+  const vx=Math.max(0,(1280-W/S)/2),vy=Math.max(0,(720-Hh/S)/2);
+  Object.assign(VIS,{x:vx,y:vy,w:1280-2*vx,h:720-2*vy});
+  stage.style.setProperty('--vx',vx+'px');stage.style.setProperty('--vy',vy+'px');
+  stage.style.setProperty('--ph',Math.min(1,(VIS.h-24)/714).toFixed(3));
+  stage.style.transform=`translate(${(W-1280*S)/2}px,${(Hh-720*S)/2}px) scale(${S})`;
 }
 addEventListener('resize',fit); fit();
 if(innerWidth<1024||innerHeight<600) $('#small').hidden=false;
@@ -1258,7 +1279,7 @@ function pose(h){const w=h[0];const ext=[[8,6],[12,10],[16,14],[20,18]].map(([t,
 function processHand(h){
   if(!h){if(H.press)release();hcur.classList.remove('on');H.lastY=null;return}
   const ctx=handCtx(),P=pose(h),A=HANDCFG.area,src=(ctx==='pet'||ctx==='grab'||ctx==='bed')?h[9]:h[8]; /* 握拳、摸貓用手掌中心當游標，張開／握起時游標不會跳 */
-  const tx=Math.max(0,Math.min(1,((1-src.x)-A.x0)/(A.x1-A.x0)))*1280,ty=Math.max(0,Math.min(1,(src.y-A.y0)/(A.y1-A.y0)))*720;
+  const tx=VIS.x+Math.max(0,Math.min(1,((1-src.x)-A.x0)/(A.x1-A.x0)))*VIS.w,ty=VIS.y+Math.max(0,Math.min(1,(src.y-A.y0)/(A.y1-A.y0)))*VIS.h;  /* 只對應到看得見的範圍 */
   const k=HANDCFG.smooth,px=H.cur.x,py=H.cur.y;H.cur.x+=(tx-H.cur.x)*k;H.cur.y+=(ty-H.cur.y)*k;
   hcur.classList.add('on');hcur.style.left=H.cur.x+'px';hcur.style.top=H.cur.y+'px';hcur.querySelector('b').textContent=HINT[ctx];
   const c=toClient(H.cur.x,H.cur.y),now=performance.now(),under=document.elementFromPoint(c.cx,c.cy);
