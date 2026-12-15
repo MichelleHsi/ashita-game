@@ -375,7 +375,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .handcur::before{content:'';position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(#ffd36b calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 22px,#000 23px);mask:radial-gradient(circle,transparent 22px,#000 23px)}.handcur.press{background:#ffd36b;transform:scale(.8)}
 .handon #backBtn{transform:scale(1.25);transform-origin:100% 100%}
 .handcur b:empty{display:none}
-.handcur.h2{border-color:#8fd3ff}.handcur.flower,.handcur.lifting{border-color:#ffd36b;box-shadow:0 0 0 2px #2d2520,0 0 14px #ffd36b}.handcur.nolab b{display:none}
+.handcur.h2{border-color:#8fd3ff}.handcur.flower,.handcur.lifting{border-color:#ffd36b;box-shadow:0 0 0 2px #2d2520,0 0 14px #ffd36b}.handcur.nolab b{display:none}.handcur.merged{display:none!important}
 .twofx{position:absolute;z-index:121;transform:translate(-50%,-50%);font:700 34px "851tegaki","Noto Sans TC";color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none;animation:twofx .9s ease-out forwards}
 @keyframes twofx{from{opacity:0;transform:translate(-50%,-30%) scale(.7)}25%{opacity:1;transform:translate(-50%,-60%) scale(1.1)}to{opacity:0;transform:translate(-50%,-110%) scale(1)}}
 .handcur.flip b{left:auto;right:30px}.handcur b{position:absolute;left:30px;top:-6px;white-space:nowrap;background:#2d2520;color:#fff;font:600 13px "851tegaki","Noto Sans TC";padding:3px 9px;border-radius:10px}
@@ -1312,7 +1312,7 @@ function showResult(){
   const sub=Math.round(st.total),w=Math.round(st.work),x=Math.round(st.distract),idle=sub-w-x,fee=Math.round(st.distract*0.1);
   $('#receipt').innerHTML=`<div class="shop">明天再說商行<small>房間整理 交易明細</small></div>
     <div class="rmeta"><span>${when}</span><span>No.${G.no}</span></div>
-    <div class="rmeta"><span>顧客：${esc(G.name)}</span><span>收銀員：貓咪</span></div><div class="rule"></div>
+    <div class="rmeta"><span>顧客：${esc(G.name)}</span><span>收銀員：偶宜</span></div><div class="rule"></div>
     <div class="rhead"><span>時間</span><span>品項</span><span>花費時間</span></div>
     <div id="rlines">${rows}</div><div class="rule"></div>
     <div class="sum"><span>整理房間</span><span>${dur(w)}</span></div><div class="sum"><span>分心娛樂</span><span>${dur(x)}</span></div>
@@ -1340,7 +1340,7 @@ function drawDebug(){if(speed===1)return;const d=$('#debug');d.hidden=false;
 /* ---------- 用手玩：MediaPipe 手部偵測（只在 https 或本機網址可用；Claude 預覽頁會擋鏡頭） ---------- */
 const HANDCFG={lib:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3',
   model:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
-  area:{x0:.15,x1:.85,y0:.15,y1:.85}, smooth:.45, scrollGain:2.4, reelFlip:60, reelVel:7, reelCool:450, answerDist:160, answerMs:700, sceneSettle:450, numHands:2, flowerR:240, liftPad:60, liftApart:420, pullDist:170, pullMs:800, clapFar:300, clapNear:140, clapMs:220, clapCool:1200, tapMove:18,
+  area:{x0:.15,x1:.85,y0:.15,y1:.85}, smooth:.45, scrollGain:2.4, reelFlip:60, reelVel:7, reelCool:450, answerDist:160, answerMs:700, sceneSettle:450, numHands:2, flowerR:240, liftPad:60, liftApart:420, pullDist:170, pullMs:800, tapMove:18,
   dwellMs:500, deskDwellMs:500, graceMs:350, patSpeed:14, patCool:280, swipeDist:200, swipeMs:450, stillR:28, holdReleaseMs:900, coolR:40, flapSpeed:16, flapCool:250,
   dragSel:'.book,.quilt:not(.spread)'};  /* 懸停 0.5 秒 = 按下；拖曳物件按下後靜止 0.9 秒 = 放開 */
 { const spc=Element.prototype.setPointerCapture;Element.prototype.setPointerCapture=function(id){try{spc.call(this,id)}catch(e){}}; }
@@ -1355,7 +1355,7 @@ const toClient=(x,y)=>{const r=stage.getBoundingClientRect();return {cx:r.left+x
 function fire(el,type,c,pid=CUR_PID){if(!el)return;const o={bubbles:true,cancelable:true,clientX:c.cx,clientY:c.cy,pointerId:pid,pointerType:'touch',isPrimary:pid===7,button:0,buttons:type==='pointerup'?0:1};
   el.dispatchEvent(type==='click'?new MouseEvent('click',o):new PointerEvent(type,o))}
 const handCtx=()=>!G?'dwell':(G.state==='task'&&G.open==='floor')?'catch':(G.state==='task'&&G.open==='packages')?'lift':(G.state==='task'&&G.open==='shelf')?'grab':(G.state==='task'&&G.open==='bed')?'bed':(G.state==='distraction'&&G.open==='cat')?'pet':(G.state==='distraction'&&G.open==='phone')?'phone':(G.state==='distraction'&&G.open==='computer')?'flap':'dwell';
-const HINT={btn:'👉 停 0.5 秒按下按鈕',grab:'✊ 握拳抓起、張開放下',shelf:'✊ 握拳抓書、左右移、張開放下',catch:'🤲 雙手捧花（或單手張開）移動洗衣籃',lift:'🙌 雙手五指張開放在箱子兩側，抬到門邊',bed0:'🖐 手掌往下拍枕頭 3 次',bed1:'🖐 手掌從右往左揮，或雙手往外拉平',bed2:'🖐 手掌往下拍床 3 次',desk:'👉 指著物品停 0.5 秒',pet:'🖐 張開手掌來回摸',phone:'☝️ 食指上下滑',call:'☝️ 食指往右滑接聽',flap:'✋ 手往上揮一下就飛',dwell:'👉 停在物品上就是點擊',hold:'拖到位置後停住不動就放開'};
+const HINT={btn:'👉 停 0.5 秒按下按鈕',grab:'✊ 握拳抓起、張開放下',shelf:'✊ 握拳抓書、左右移、張開放下',catch:'🤲 雙手捧花（或單手張開）移動洗衣籃',lift:'🙌 雙手五指張開放在箱子兩側，抬到門邊',bed0:'🖐 手掌往下拍枕頭 3 次',bed1:'🖐 手掌從右往左揮，或雙手往外拉平',bed2:'🖐 手掌往下拍床 3 次',desk:'👉 指著物品停 0.5 秒',pet:'🖐 張開手掌來回摸',phone:'☝️ 食指上下滑',receipt:'☝️ 食指上下滑看收據',call:'☝️ 食指往右滑接聽',flap:'✋ 手往上揮一下就飛',dwell:'👉 停在物品上就是點擊',hold:'拖到位置後停住不動就放開'};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function pose(h){const w=h[0];const ext=[[8,6],[12,10],[16,14],[20,18]].map(([t,p])=>dist(h[t],w)>dist(h[p],w)*1.15);
   const n=ext.filter(Boolean).length,pr=dist(h[4],h[8])/Math.max(.001,dist(h[0],h[9]));
@@ -1416,6 +1416,8 @@ function processHand(h,H=HS[0]){
             H.reelAcc=0;H.reelT=now}}
         else{H.reelAcc=0;sc.scrollTop-=dy*HANDCFG.scrollGain}}
       H.lastY=H.cur.y}else{H.lastY=null;H.reelAcc=0}
+    /* 結算收據：食指上下移動 = 捲動收據 */
+    if(G&&G.state==='result'&&P.point&&!H.press){const sc=$('#rscroll');if(sc&&H.rY!=null)sc.scrollTop-=(H.cur.y-H.rY)*HANDCFG.scrollGain;H.rY=H.cur.y}else H.rY=null;
     /* 來電畫面：食指往右滑 = 拖動綠色按鈕接聽 */
     const callKn=ctx==='phone'&&document.querySelector('.callscr .slider .knob');
     if(callKn&&P.point){H.ch=(H.ch||[]).filter(o=>now-o.t<HANDCFG.answerMs);H.ch.push({x:H.cur.x,t:now});
@@ -1437,7 +1439,7 @@ function processHand(h,H=HS[0]){
           else{fire(T,'pointerdown',c);fire(T,'pointerup',c);fire(T,'click',c);H.cool=here;H.el.classList.add('press');setTimeout(()=>H.el.classList.remove('press'),180)}}}
       else dwellP=0}
   }
-  H.el.style.setProperty('--p',Math.max(0,Math.min(1,dwellP)));H.el.classList.toggle('flip',H.cur.x>VIS.x+VIS.w-260);H.el.querySelector('b').textContent=btn?HINT.btn:(ctx==='phone'&&document.querySelector('.callscr .slider'))?HINT.call:H.press&&ctx!=='grab'&&ctx!=='pet'?HINT.hold:ctx==='grab'?(HINT[G.open]||HINT.grab):ctx==='bed'?(HINT['bed'+G.task.bed.step]||HINT.dwell):(ctx==='dwell'&&G&&G.state==='task'&&G.open==='desk')?HINT.desk:HINT[ctx];
+  H.el.style.setProperty('--p',Math.max(0,Math.min(1,dwellP)));H.el.classList.toggle('flip',H.cur.x>VIS.x+VIS.w-260);H.el.querySelector('b').textContent=btn?HINT.btn:(G&&G.state==='result')?HINT.receipt:(ctx==='phone'&&document.querySelector('.callscr .slider'))?HINT.call:H.press&&ctx!=='grab'&&ctx!=='pet'?HINT.hold:ctx==='grab'?(HINT[G.open]||HINT.grab):ctx==='bed'?(HINT['bed'+G.task.bed.step]||HINT.dwell):(ctx==='dwell'&&G&&G.state==='task'&&G.open==='desk')?HINT.desk:HINT[ctx];
   const hs=under&&under.closest('.hs');if(hs!==H.hoverHs){if(H.hoverHs)H.hoverHs.dispatchEvent(new MouseEvent('mouseleave'));if(hs)hs.dispatchEvent(new MouseEvent('mouseenter'));H.hoverHs=hs}
   if(under!==H.hoverEl){if(H.hoverEl)fire(H.hoverEl,'pointerleave',c);H.hoverEl=under}
   if(want&&!H.press){H.press=true;H.downEl=under;H.moved=0;H.el.classList.add('press');fire(under,'pointerdown',c)}
@@ -1488,7 +1490,7 @@ function assignHands(r){const L=r.landmarks||[],HD=r.handedness||r.handednesses|
   else{const a=1-L[0][0].x,b=1-L[1][0].x;out[0]=a>b?L[0]:L[1];out[1]=a>b?L[1]:L[0]}  /* 畫面右邊的手 = 第一個游標 */
   return out}
 /* 雙手專屬動作 */
-const TWO={pull:[],clap:[],clapT:0};
+const TWO={pull:[]};
 function twoHands(){const A=HS[0],Bh=HS[1],now=performance.now();
   Bh.el.classList.toggle('nolab',A.vis&&Bh.vis);  /* 兩個游標都在時，提示文字只顯示在第一個游標 */
   const ctx=handCtx(),both=A.vis&&Bh.vis&&A.P&&Bh.P;
@@ -1497,7 +1499,11 @@ function twoHands(){const A=HS[0],Bh=HS[1],now=performance.now();
     if(both){if(A.P.n>=3&&Bh.P.n>=3&&dist(A.raw,Bh.raw)<HANDCFG.flowerR)sx=(A.raw.x+Bh.raw.x)/2}
     else{const one=A.vis&&A.P?A:Bh.vis&&Bh.P?Bh:null;if(one&&one.P.n>=3)sx=one.raw.x}
     if(sx!==null){const fp=$('#pBody .floorP');if(fp){const r=fp.getBoundingClientRect(),c=toClient(sx,0);FLOOR.setTarget((c.cx-r.left)*900/r.width)}}
-    HS.forEach(s=>s.el.classList.toggle('flower',sx!==null))}
+    HS.forEach(s=>s.el.classList.toggle('flower',sx!==null));
+    /* 捧花時兩個游標合成一個，放在兩手中間（洗衣籃跟著的位置） */
+    const merge=both&&sx!==null;Bh.el.classList.toggle('merged',merge);
+    if(merge){A.el.style.left=(A.cur.x+Bh.cur.x)/2+'px';A.el.style.top=(A.cur.y+Bh.cur.y)/2+'px'}}
+  else Bh.el.classList.remove('merged');
   /* ④ 收拾紙箱：雙手五指張開放在同一個箱子兩側 → 抬起來，跟著兩手中間移動；到門邊自動放下，兩手分開或握起來就掉回去 */
   if(ctx==='lift'){const open=both&&A.P.n>=4&&Bh.P.n>=4,mid=both?{x:(A.cur.x+Bh.cur.x)/2,y:(A.cur.y+Bh.cur.y)/2}:null,mc=mid&&toClient(mid.x,mid.y);
     if(TWO.box){const b=TWO.box;
@@ -1510,17 +1516,13 @@ function twoHands(){const A=HS[0],Bh=HS[1],now=performance.now();
       if(box){TWO.box=box;TWO.boxC=mc;fire(box,'pointerdown',mc,9)}}
     HS.forEach(s=>s.el.classList.toggle('lifting',!!TWO.box))}
   else if(TWO.box){TWO.box=null}
-  if(!both){TWO.pull=[];TWO.clap=[];return}
+  if(!both){TWO.pull=[];return}
   /* ① 整理床：雙手張開往外拉 = 把棉被拉平 */
   if(ctx==='bed'&&G.task.bed.step===1&&A.P.n>=3&&Bh.P.n>=3){const dx=Math.abs(A.raw.x-Bh.raw.x);TWO.pull.push({d:dx,t:now});TWO.pull=TWO.pull.filter(o=>now-o.t<HANDCFG.pullMs);
     if(dx-Math.min(...TWO.pull.map(o=>o.d))>HANDCFG.pullDist){TWO.pull=[];const q=$('#pBody .quilt');
       if(q){const r=q.getBoundingClientRect(),a={cx:r.left+r.width*.6,cy:r.top+r.height/2},d=320*S;
         fire(q,'pointerdown',a,9);for(let k=1;k<=4;k++)fire(q,'pointermove',{cx:a.cx-d*k/4,cy:a.cy},9);fire(q,'pointerup',{cx:a.cx-d,cy:a.cy},9);twoFx('🙌 拉平！',A,Bh)}}}
   else TWO.pull=[];
-  /* ② 分心時拍一下手 = 回神，回去整理 */
-  const d=dist(A.raw,Bh.raw);TWO.clap.push({d,t:now});TWO.clap=TWO.clap.filter(o=>now-o.t<HANDCFG.clapMs);
-  if(G&&G.state==='distraction'&&d<HANDCFG.clapNear&&Math.max(...TWO.clap.map(o=>o.d))>HANDCFG.clapFar&&now-TWO.clapT>HANDCFG.clapCool){
-    TWO.clapT=now;TWO.clap=[];HS.forEach(s=>{if(s.press)release(s)});const b=$('#backBtn');if(b&&b.offsetParent){twoFx('👏 回神！',A,Bh);b.click()}}
 }
 function twoFx(txt,A,Bh){const e=document.createElement('div');e.className='twofx';e.textContent=txt;e.style.left=(A.cur.x+Bh.cur.x)/2+'px';e.style.top=(A.cur.y+Bh.cur.y)/2+'px';stage.appendChild(e);setTimeout(()=>e.remove(),900)}
 /* 再點一次：關掉鏡頭，回到滑鼠操作 */
