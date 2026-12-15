@@ -30,7 +30,11 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .roombg{position:absolute;left:-5px;top:0;width:1290px;height:720px;background:url(assets/room_empty.webp) 0 0/1290px 720px}
 .ly{position:absolute;pointer-events:none;transition:opacity .5s,filter .15s}
 .ly.off{opacity:0}
-.ly.hl{filter:drop-shadow(0 0 3px #ffd36b) drop-shadow(0 0 10px #ffcf4a)}
+/* 還沒整理的地方：微微的黃色光暈，慢慢呼吸（--gl 是光暈濃度，想更淡就把 .3／.55 調小） */
+@property --gl{syntax:'<number>';inherits:false;initial-value:.2}
+.ly.todo{filter:drop-shadow(0 0 3px rgba(255,196,40,var(--gl))) drop-shadow(0 0 12px rgba(255,180,20,var(--gl)));animation:todoGlow 2.6s ease-in-out infinite}
+@keyframes todoGlow{0%,100%{--gl:.3}50%{--gl:.55}}
+.ly.hl,.ly.todo.hl{animation:none;filter:drop-shadow(0 0 3px #ffd36b) drop-shadow(0 0 10px #ffcf4a)}
 #ly-pc_dark.cue{animation:pcOff 1.2s}
 @keyframes pcOff{20%,80%{opacity:0}}
 #ly-phone_lit.cue{animation:flash 1.2s}
@@ -600,7 +604,7 @@ function moveCat(){
 }
 function refreshRoom(){
   TASK_IDS.forEach(id=>{
-    const done=!!G.done[id],[m,c]=TASK_LAYERS[id];
+    const done=!!G.done[id],[m,c]=TASK_LAYERS[id];$('#ly-'+m).classList.toggle('todo',!done);
     byId(id).forEach(el=>el.classList.toggle('done',done));
     $('#ly-'+m).classList.toggle('off',done); if(c)$('#ly-'+c).classList.toggle('off',!done);
     const li=$('#tl-'+id); li.classList.toggle('ok',done); li.textContent=(done?'☑ ':'☐ ')+CONFIG.tasks[id].name;
