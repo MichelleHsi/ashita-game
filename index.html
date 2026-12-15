@@ -108,7 +108,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 #panel h2{margin:0;font-size:22px}
 #pProg{font:700 18px "851tegaki","Noto Sans Mono",monospace;color:var(--soft)}
 #pHint{flex:1;color:var(--soft);font-size:15px}
-#leaveBtn{border:0;background:#2d2520;color:#fff;border-radius:22px;height:40px;padding:0 18px}
+#leaveBtn{border:0;background:#2d2520;color:#fff;border-radius:17px;height:34px;padding:0 14px;font-size:16px}
 #pBody{position:relative;width:900px;height:504px}
 #panel.lock #pBody{pointer-events:none}
 #panel.lock header::after{content:"完成！";font-weight:900;color:#3fae6a;font-size:22px}
@@ -377,7 +377,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .handcur{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #2d2520,0 4px 10px rgba(0,0,0,.3);z-index:120;pointer-events:none;transition:background .1s,transform .1s;display:none}
 .handcur.on{display:block}
 .handcur::before{content:'';position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(#ffd36b calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 22px,#000 23px);mask:radial-gradient(circle,transparent 22px,#000 23px)}.handcur.press{background:#ffd36b;transform:scale(.8)}
-.handon #leaveBtn,.handon #backBtn{transform:scale(1.25);transform-origin:100% 100%}.handon #leaveBtn{transform-origin:100% 0}
+.handon #backBtn{transform:scale(1.25);transform-origin:100% 100%}
 .handcur b:empty{display:none}
 .handcur.flip b{left:auto;right:30px}.handcur b{position:absolute;left:30px;top:-6px;white-space:nowrap;background:#2d2520;color:#fff;font:600 13px "851tegaki","Noto Sans TC";padding:3px 9px;border-radius:10px}
 .handcam{position:absolute;left:calc(var(--vx) + 12px);bottom:calc(var(--vy) + 12px);width:176px;height:132px;border-radius:12px;overflow:hidden;z-index:119;pointer-events:none;box-shadow:0 0 0 3px rgba(255,255,255,.8);background:#000;display:none}
