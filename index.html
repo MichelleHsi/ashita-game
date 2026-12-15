@@ -83,11 +83,12 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 #timer.warn{background:var(--hot)}
 /* 待辦清單：計時器右邊的小紙條，點一下彈出完整清單（手繪圖 assets/todo.webp，完成的打紅勾） */
 #todoTab{position:absolute;left:754px;top:calc(var(--vy) + 4px);padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;transform:rotate(10deg);transition:transform .15s;filter:drop-shadow(2px 2px 1px rgba(0,0,0,.25))}
+#todoTab:focus{outline:none}
 #todoTab img{display:block;height:64px;width:auto}
 #todoTab:hover,#todoTab.open{transform:rotate(3deg) scale(1.08)}
 #todoTab.wig{animation:todoWig .7s}
 @keyframes todoWig{0%,100%{transform:rotate(10deg)}20%{transform:rotate(-6deg) scale(1.15)}45%{transform:rotate(16deg) scale(1.1)}70%{transform:rotate(4deg)}}
-#todoPop{position:absolute;left:640px;top:calc(var(--vy) + 74px);height:min(470px,calc(720px - 2 * var(--vy) - 96px));pointer-events:auto;cursor:pointer;transform-origin:62% 0;animation:todoIn .22s ease-out;filter:drop-shadow(4px 6px 4px rgba(0,0,0,.22))}
+#todoPop{position:absolute;left:50%;top:50%;translate:-50% -50%;height:min(490px,calc(540px - 2 * var(--vy)));pointer-events:auto;cursor:pointer;transform-origin:50% 50%;animation:todoIn .22s ease-out;filter:drop-shadow(3px 3px 2px rgba(0,0,0,.3))}  /* 畫面正中間；右下 3px、30% 黑色陰影 */
 #todoPop[hidden]{display:none}
 #todoPop img{display:block;height:100%;width:auto}
 @keyframes todoIn{from{transform:scale(.25) rotate(8deg);opacity:0}to{transform:none;opacity:1}}
