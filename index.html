@@ -351,6 +351,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .overlay{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #titleScreen{background:rgba(239,226,207,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #titleScreen h1{margin:0;font:900 96px/1.05 "Noto Sans TC";letter-spacing:4px;color:#2d2520}
+#titleScreen .logo{display:block;height:200px;width:auto;margin:0 auto 4px}
 #titleScreen .subt{font-size:24px;margin:14px 0 36px;color:#5b4a3d}
 .bigbtn{border:0;border-radius:40px;height:72px;padding:0 64px;background:#2d2520;color:#fff;font-size:28px;font-weight:700;box-shadow:0 6px 0 #000}
 .bigbtn:active{transform:translateY(3px);box-shadow:0 3px 0 #000}
@@ -369,7 +370,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 #small{background:rgba(20,14,10,.9);color:#fff;z-index:90;font-size:26px;gap:20px}
 </style>
 <div id="titleScreen" class="overlay">
-  <h1>明天再說</h1>
+  <h1><img class="logo" src="assets/logo.webp" alt="欸…明天再說"></h1>
   <div class="subt">3 分鐘內把房間整理好</div>
   <input id="nameIn" maxlength="12" placeholder="你的名字（會印在明細單上）" autocomplete="off">
   <button class="bigbtn" id="startBtn">開始</button>
