@@ -1239,8 +1239,8 @@ function drawDebug(){if(speed===1)return;const d=$('#debug');d.hidden=false;
 const HANDCFG={lib:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3',
   model:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
   area:{x0:.15,x1:.85,y0:.15,y1:.85}, smooth:.45, scrollGain:2.4, tapMove:18,
-  dwellMs:2000, stillR:28, holdReleaseMs:900, coolR:40, flapSpeed:16, flapCool:250,
-  dragSel:'.book,.quilt:not(.spread),.pbox:not(.placed),.floorP'};  /* 懸停 2 秒 = 按下；拖曳物件按下後靜止 0.9 秒 = 放開 */
+  dwellMs:1000, stillR:28, holdReleaseMs:900, coolR:40, flapSpeed:16, flapCool:250,
+  dragSel:'.book,.quilt:not(.spread),.pbox:not(.placed),.floorP'};  /* 懸停 1 秒 = 按下；拖曳物件按下後靜止 0.9 秒 = 放開 */
 { const spc=Element.prototype.setPointerCapture;Element.prototype.setPointerCapture=function(id){try{spc.call(this,id)}catch(e){}}; }
 const H={on:false,run:0,cur:{x:640,y:360},press:false,downEl:null,hoverEl:null,hoverHs:null,moved:0,lastY:null,dw:null,cool:null,flapT:0};
 const hcur=document.createElement('div');hcur.className='handcur';hcur.innerHTML='<b></b>';stage.appendChild(hcur);
@@ -1250,7 +1250,7 @@ const toClient=(x,y)=>{const r=stage.getBoundingClientRect();return {cx:r.left+x
 function fire(el,type,c){if(!el)return;const o={bubbles:true,cancelable:true,clientX:c.cx,clientY:c.cy,pointerId:7,pointerType:'touch',isPrimary:true,button:0,buttons:type==='pointerup'?0:1};
   el.dispatchEvent(type==='click'?new MouseEvent('click',o):new PointerEvent(type,o))}
 const handCtx=()=>!G?'dwell':(G.state==='task'&&G.open==='packages')?'grab':(G.state==='distraction'&&G.open==='cat')?'pet':(G.state==='distraction'&&G.open==='phone')?'phone':(G.state==='distraction'&&G.open==='computer')?'flap':'dwell';
-const HINT={grab:'✊ 握拳抓起、張開放下',pet:'🖐 張開手掌來回摸',phone:'☝️ 食指上下滑・停 2 秒點擊',flap:'✋ 手往上揮一下就飛',dwell:'👉 停在物品上 2 秒就是點擊',hold:'拖到位置後停住不動就放開'};
+const HINT={grab:'✊ 握拳抓起、張開放下',pet:'🖐 張開手掌來回摸',phone:'☝️ 食指上下滑・停 1 秒點擊',flap:'✋ 手往上揮一下就飛',dwell:'👉 停在物品上 1 秒就是點擊',hold:'拖到位置後停住不動就放開'};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function pose(h){const w=h[0];const ext=[[8,6],[12,10],[16,14],[20,18]].map(([t,p])=>dist(h[t],w)>dist(h[p],w)*1.15);
   const n=ext.filter(Boolean).length,pr=dist(h[4],h[8])/Math.max(.001,dist(h[0],h[9]));
@@ -1271,7 +1271,7 @@ function processHand(h){
     /* 滑手機：伸出食指上下移動 = 捲動 */
     if(ctx==='phone'&&P.point&&!H.press){const sc=under&&under.closest('.view,.feed');
       if(sc&&H.lastY!==null)sc.scrollTop-=(H.cur.y-H.lastY)*HANDCFG.scrollGain;H.lastY=H.cur.y}else H.lastY=null;
-    /* 懸停點擊：在同一個地方停 2 秒 */
+    /* 懸停點擊：在同一個地方停 1 秒 */
     const here={x:H.cur.x,y:H.cur.y};
     if(H.press){if(!H.dw||dist(here,H.dw)>HANDCFG.stillR)H.dw={...here,t:now};else{dwellP=(now-H.dw.t)/HANDCFG.holdReleaseMs;if(dwellP>=1){want=false;H.dw=null;H.cool=here}}}
     else{
@@ -1308,12 +1308,12 @@ async function enableHand(){
       const mk=H.mk=d=>mp.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:HANDCFG.model,delegate:d},runningMode:'VIDEO',numHands:1});
       try{H.lm=await mk('GPU')}catch(e){H.lm=await mk('CPU');H.cpu=true}}
     catch(e){hcam.classList.remove('on');video.srcObject=null;H.busy=false;bt.disabled=false;st.textContent='手部偵測載入失敗，請確認網路後再試一次。';H.stream.getTracks().forEach(t=>t.stop());H.stream=null;return}}
-  H.on=true;H.busy=false;bt.disabled=false;hcam.classList.add('on');bt.textContent='✋ 已開啟用手玩（點一下關閉）';st.textContent='把手舉到鏡頭前，食指就是游標，停在物品上 2 秒就是點擊。';
+  H.on=true;H.busy=false;bt.disabled=false;hcam.classList.add('on');bt.textContent='✋ 已開啟用手玩（點一下關閉）';st.textContent='把手舉到鏡頭前，食指就是游標，停在物品上 1 秒就是點擊。';
   const run=++H.run;let last=-1,lastTs=0,errN=0;
   const loop=()=>{if(!H.on||run!==H.run)return;requestAnimationFrame(loop);if(video.readyState<2||video.currentTime===last)return;last=video.currentTime;
     let h=null;const ts=Math.max(performance.now(),lastTs+1);lastTs=ts;
     try{const r=H.lm.detectForVideo(video,ts);h=r.landmarks&&r.landmarks[0]||null;errN=0}
-    catch(e){console.warn('hand detect',e);if(++errN===15&&!H.cpu&&H.mk){H.cpu=true;H.mk('CPU').then(l=>{H.lm=l;errN=0;st.textContent='已改用 CPU 偵測。把手舉到鏡頭前，停在物品上 2 秒就是點擊。'}).catch(()=>{});st.textContent='GPU 偵測失敗，改用 CPU 偵測中…'}}
+    catch(e){console.warn('hand detect',e);if(++errN===15&&!H.cpu&&H.mk){H.cpu=true;H.mk('CPU').then(l=>{H.lm=l;errN=0;st.textContent='已改用 CPU 偵測。把手舉到鏡頭前，停在物品上 1 秒就是點擊。'}).catch(()=>{});st.textContent='GPU 偵測失敗，改用 CPU 偵測中…'}}
     drawCam(video,h);processHand(h)};loop();
 }
 /* 再點一次：關掉鏡頭，回到滑鼠操作 */
