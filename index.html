@@ -355,7 +355,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .handcur::before{content:'';position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(#ffd36b calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 22px,#000 23px);mask:radial-gradient(circle,transparent 22px,#000 23px)}.handcur.press{background:#ffd36b;transform:scale(.8)}
 .handcur b{position:absolute;left:30px;top:-6px;white-space:nowrap;background:#2d2520;color:#fff;font:600 13px "Noto Sans TC";padding:3px 9px;border-radius:10px}
 .handcam{position:absolute;left:12px;bottom:12px;width:176px;height:132px;border-radius:12px;overflow:hidden;z-index:119;pointer-events:none;box-shadow:0 0 0 3px rgba(255,255,255,.8);background:#000;display:none}
-.handcam.on{display:block}.handcam canvas{width:100%;height:100%}
+.handcam.on{display:block}.handcam video,.handcam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 .soundbtn{margin-top:10px;border:1px solid #6f5f52;background:transparent;border-radius:18px;height:36px;padding:0 16px;color:#5b4a3d}
 #intro{background:rgba(20,14,10,.35);color:#fff;pointer-events:all}
 #intro p{font-size:30px;font-weight:700;margin:0 0 10px;text-shadow:0 2px 8px #000}
@@ -1242,9 +1242,9 @@ const HANDCFG={lib:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3',
   dwellMs:2000, stillR:28, holdReleaseMs:900, coolR:40, flapSpeed:16, flapCool:250,
   dragSel:'.book,.quilt:not(.spread),.pbox:not(.placed),.floorP'};  /* 懸停 2 秒 = 按下；拖曳物件按下後靜止 0.9 秒 = 放開 */
 { const spc=Element.prototype.setPointerCapture;Element.prototype.setPointerCapture=function(id){try{spc.call(this,id)}catch(e){}}; }
-const H={on:false,cur:{x:640,y:360},press:false,downEl:null,hoverEl:null,hoverHs:null,moved:0,lastY:null,dw:null,cool:null,flapT:0};
+const H={on:false,run:0,cur:{x:640,y:360},press:false,downEl:null,hoverEl:null,hoverHs:null,moved:0,lastY:null,dw:null,cool:null,flapT:0};
 const hcur=document.createElement('div');hcur.className='handcur';hcur.innerHTML='<b></b>';stage.appendChild(hcur);
-const hcam=document.createElement('div');hcam.className='handcam';hcam.innerHTML='<canvas width="320" height="240"></canvas>';stage.appendChild(hcam);
+const hcam=document.createElement('div');hcam.className='handcam';hcam.innerHTML='<video playsinline muted autoplay></video><canvas width="320" height="240"></canvas>';stage.appendChild(hcam);
 const hctx=hcam.querySelector('canvas').getContext('2d');
 const toClient=(x,y)=>{const r=stage.getBoundingClientRect();return {cx:r.left+x*S,cy:r.top+y*S}};
 function fire(el,type,c){if(!el)return;const o={bubbles:true,cancelable:true,clientX:c.cx,clientY:c.cy,pointerId:7,pointerType:'touch',isPrimary:true,button:0,buttons:type==='pointerup'?0:1};
@@ -1292,26 +1292,28 @@ function processHand(h){
 }
 function release(){const c=toClient(H.cur.x,H.cur.y);H.press=false;hcur.classList.remove('press');
   fire(H.downEl,'pointerup',c);if(H.moved<HANDCFG.tapMove)fire(H.downEl,'click',c);H.downEl=null}
-function drawCam(video,h){hctx.save();hctx.translate(320,0);hctx.scale(-1,1);hctx.drawImage(video,0,0,320,240);hctx.restore();
+function drawCam(video,h){hctx.clearRect(0,0,320,240);  /* 畫面由 <video> 直接顯示（CSS 鏡像），這裡只畫手的骨架 */
   if(!h)return;hctx.strokeStyle='#ffd36b';hctx.lineWidth=2;hctx.fillStyle='#fff';
-  [[0,1,2,3,4],[0,5,6,7,8],[9,10,11,12],[13,14,15,16],[0,17,18,19,20],[5,9,13,17]].forEach(ch=>{hctx.beginPath();ch.forEach((i,j)=>{const x=(1-h[i].x)*320,y=h[i].y*240;j?hctx.lineTo(x,y):hctx.moveTo(x,y)});hctx.stroke()});
-  h.forEach(p=>{hctx.beginPath();hctx.arc((1-p.x)*320,p.y*240,3,0,7);hctx.fill()})}
+  [[0,1,2,3,4],[0,5,6,7,8],[9,10,11,12],[13,14,15,16],[0,17,18,19,20],[5,9,13,17]].forEach(ch=>{hctx.beginPath();ch.forEach((i,j)=>{const x=h[i].x*320,y=h[i].y*240;j?hctx.lineTo(x,y):hctx.moveTo(x,y)});hctx.stroke()});
+  h.forEach(p=>{hctx.beginPath();hctx.arc(p.x*320,p.y*240,3,0,7);hctx.fill()})}
 async function enableHand(){
   const st=$('#handSt'),bt=$('#handBtn');if(H.on||H.busy)return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.isSecureContext){st.textContent='這個頁面不能開鏡頭，請用 GitHub Pages 的網址玩。滑鼠一樣可以玩。';return}
   H.busy=true;bt.disabled=true;st.textContent='正在開啟鏡頭…';
   try{H.stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'},audio:false})}
   catch(e){H.busy=false;bt.disabled=false;st.textContent='沒有開啟鏡頭（被拒絕或找不到鏡頭），可以繼續用滑鼠玩。';return}
-  const video=document.createElement('video');video.playsInline=true;video.muted=true;video.srcObject=H.stream;await video.play();
+  const video=hcam.querySelector('video');video.srcObject=H.stream;hcam.classList.add('on');try{await video.play()}catch(e){}
   if(!H.lm){st.textContent='正在載入手部偵測（第一次約需幾秒）…';
     try{const mp=await import(HANDCFG.lib+'/vision_bundle.mjs');const fs=await mp.FilesetResolver.forVisionTasks(HANDCFG.lib+'/wasm');
-      const mk=d=>mp.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:HANDCFG.model,delegate:d},runningMode:'VIDEO',numHands:1});
-      try{H.lm=await mk('GPU')}catch(e){H.lm=await mk('CPU')}}
-    catch(e){H.busy=false;bt.disabled=false;st.textContent='手部偵測載入失敗，請確認網路後再試一次。';H.stream.getTracks().forEach(t=>t.stop());H.stream=null;return}}
+      const mk=H.mk=d=>mp.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:HANDCFG.model,delegate:d},runningMode:'VIDEO',numHands:1});
+      try{H.lm=await mk('GPU')}catch(e){H.lm=await mk('CPU');H.cpu=true}}
+    catch(e){hcam.classList.remove('on');video.srcObject=null;H.busy=false;bt.disabled=false;st.textContent='手部偵測載入失敗，請確認網路後再試一次。';H.stream.getTracks().forEach(t=>t.stop());H.stream=null;return}}
   H.on=true;H.busy=false;bt.disabled=false;hcam.classList.add('on');bt.textContent='✋ 已開啟用手玩（點一下關閉）';st.textContent='把手舉到鏡頭前，食指就是游標，停在物品上 2 秒就是點擊。';
-  const run=++H.run;let last=-1;
+  const run=++H.run;let last=-1,lastTs=0,errN=0;
   const loop=()=>{if(!H.on||run!==H.run)return;requestAnimationFrame(loop);if(video.readyState<2||video.currentTime===last)return;last=video.currentTime;
-    let h=null;try{const r=H.lm.detectForVideo(video,performance.now());h=r.landmarks&&r.landmarks[0]||null}catch(e){}
+    let h=null;const ts=Math.max(performance.now(),lastTs+1);lastTs=ts;
+    try{const r=H.lm.detectForVideo(video,ts);h=r.landmarks&&r.landmarks[0]||null;errN=0}
+    catch(e){console.warn('hand detect',e);if(++errN===15&&!H.cpu&&H.mk){H.cpu=true;H.mk('CPU').then(l=>{H.lm=l;errN=0;st.textContent='已改用 CPU 偵測。把手舉到鏡頭前，停在物品上 2 秒就是點擊。'}).catch(()=>{});st.textContent='GPU 偵測失敗，改用 CPU 偵測中…'}}
     drawCam(video,h);processHand(h)};loop();
 }
 /* 再點一次：關掉鏡頭，回到滑鼠操作 */
@@ -1320,7 +1322,7 @@ function disableHand(){
   if(H.press)release();processHand(null);
   if(H.hoverHs){H.hoverHs.dispatchEvent(new MouseEvent('mouseleave'));H.hoverHs=null}
   if(H.stream){H.stream.getTracks().forEach(t=>t.stop());H.stream=null}
-  hcam.classList.remove('on');hcur.classList.remove('on','press');
+  hcam.querySelector('video').srcObject=null;hcam.classList.remove('on');hcur.classList.remove('on','press');
   $('#handBtn').textContent='✋ 用手玩（開鏡頭）';$('#handSt').textContent='已關閉鏡頭，現在用滑鼠玩。';
 }
 $('#handBtn').onclick=()=>H.on?disableHand():enableHand();
