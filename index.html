@@ -1473,7 +1473,8 @@ function processHand(h,H=HS[0]){
   if(H.press){H.moved+=Math.hypot(H.cur.x-px,H.cur.y-py);fire(ctx==='pet'?under:H.downEl,'pointermove',c)}else fire(under,'pointermove',c);
 }
 /* 懸停的目標是「整個可點的東西」（按鈕、圖示、熱區），在圖示裡小幅移動不會重算 */
-function tgtOf(el){for(let e=el,i=0;e&&i<7&&e!==stage;e=e.parentElement,i++){if(e.tagName==='BUTTON'||e.tagName==='A'||e.classList.contains('hs')||getComputedStyle(e).cursor==='pointer')return e}return el}
+function tgtOf(el){const ib=el&&el.closest&&el.closest('button,a,.hs');if(ib&&stage.contains(ib))return ib;  /* 優先找外層的按鈕（例如按鈕裡放圖片時，目標是整顆按鈕） */
+  for(let e=el,i=0;e&&i<7&&e!==stage;e=e.parentElement,i++){if(e.tagName==='BUTTON'||e.tagName==='A'||e.classList.contains('hs')||getComputedStyle(e).cursor==='pointer')return e}return el}
 /* 懸停計時：短暫滑出目標（graceMs 內）再回來，計時不歸零；停留期間點擊會落在原本的目標上 */
 function dwKeep(tg,here,now,H){
   if(!H.dw)H.dw={...here,t:now,el:tg,lost:0};
