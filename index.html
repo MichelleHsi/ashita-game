@@ -1386,9 +1386,15 @@ function processHand(h){
     /* 滑手機：伸出食指上下移動 = 捲動 */
     if(ctx==='phone'&&P.point&&!H.press){const sc=under&&under.closest('.view,.feed');
       if(sc&&H.lastY!==null){const dy=H.cur.y-H.lastY;
-        if(sc.classList.contains('reels')){  /* 短影音是一頁一頁吸附的，小幅捲動會被彈回去：累積手指移動，夠多就翻一整頁 */
+        const isReels=sc.classList.contains('reels'),posts=!isReels&&sc.querySelectorAll('[data-kind="post"]');
+        if(isReels||(posts&&posts.length)){  /* 短影音、首頁貼文：快速甩動一下就換下一支／下一則（小幅捲動在短影音會被彈回去） */
           if(Math.abs(dy)>HANDCFG.reelVel)H.reelAcc=(H.reelAcc||0)+dy;else H.reelAcc=(H.reelAcc||0)*.5;  /* 只算快速甩動，手慢慢放回來不會翻回去 */
-          if(Math.abs(H.reelAcc)>HANDCFG.reelFlip&&now-(H.reelT||0)>HANDCFG.reelCool){sc.scrollBy({top:(H.reelAcc<0?1:-1)*sc.clientHeight,behavior:'smooth'});H.reelAcc=0;H.reelT=now}}
+          if(Math.abs(H.reelAcc)>HANDCFG.reelFlip&&now-(H.reelT||0)>HANDCFG.reelCool){const dir=H.reelAcc<0?1:-1;
+            if(isReels)sc.scrollBy({top:dir*sc.clientHeight,behavior:'smooth'});
+            else{const R0=sc.getBoundingClientRect(),k=R0.height/sc.clientHeight,pos=[...posts].map(el=>(el.getBoundingClientRect().top-R0.top)/k+sc.scrollTop),cur=sc.scrollTop;
+              let t=dir>0?pos.find(y=>y>cur+6):[...pos].reverse().find(y=>y<cur-6);if(t===undefined)t=dir>0?sc.scrollHeight:0;
+              sc.scrollTo({top:t,behavior:'smooth'})}
+            H.reelAcc=0;H.reelT=now}}
         else{H.reelAcc=0;sc.scrollTop-=dy*HANDCFG.scrollGain}}
       H.lastY=H.cur.y}else{H.lastY=null;H.reelAcc=0}
     /* 懸停點擊：在同一個地方停 1 秒 */
