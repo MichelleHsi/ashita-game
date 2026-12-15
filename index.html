@@ -469,16 +469,10 @@ const CONFIG = {
     tv:{cueStart:32, cueEvery:30, episodeSeconds:20, autoplaySeconds:5}
   },
   cuePriority:['phone','computer','cat'],
-  /* 干擾觸發：開始整理某個任務（第一次動手）後 triggerDelay 秒，跳出對應的干擾；每個任務每局只觸發一次
-     id：phone / cat / computer；call：mom 或 friend 代表來電，沒寫就是一般通知 */
-  triggerDelay: 1.2,
-  triggers:{
-    bed:     {id:'phone', call:'mom'},     // 整理床 → 媽媽打電話來
-    desk:    {id:'cat'},                   // 整理書桌 → 貓咪開始叫
-    shelf:   {id:'phone'},                 // 整理書櫃 → 手機跳通知
-    floor:   {id:'phone', call:'friend'},  // 整理地板 → 朋友打電話來
-    packages:{id:'computer'}               // 收紙箱 → 電腦螢幕亮起來
-  },
+  /* 干擾觸發：開始整理某個任務（第一次動手）後，隨機等 triggerDelay 秒，從干擾池隨機抽一個跳出來。
+     每局把干擾池洗牌，每個任務抽一個、每局只觸發一次；id：phone / cat / computer，call：mom 或 friend 代表來電 */
+  triggerDelay:[0.8, 4],
+  triggerPool:[{id:'phone', call:'mom'}, {id:'phone', call:'friend'}, {id:'phone'}, {id:'cat'}, {id:'computer'}],
   titles:[
     {name:'自律機器人', test:s=>s.done===s.n&&s.distract===0},
     {name:'驚險過關', test:s=>s.done===s.n},
@@ -615,7 +609,7 @@ function refreshRoom(){
 
 /* ---------- 遊戲狀態 ---------- */
 function buildCues(){
-  return [];  /* 不再用秒數排程干擾，改由整理任務觸發（見 CONFIG.triggers） */
+  return [];  /* 不再用秒數排程干擾，改由整理任務觸發（見 CONFIG.triggerPool） */
   const D=CONFIG.distractions, q=[];
   const every=(id,s,n)=>{for(let t=s;t<R;t+=n)q.push({t,id})};
   every('computer',D.computer.cueStart,D.computer.cueEvery);
@@ -627,7 +621,7 @@ function buildCues(){
 /* 打亂順序，且每本書都不在正確位置 */
 function derange(n){let a;do{a=[...Array(n).keys()].sort(()=>Math.random()-.5)}while(a.some((v,i)=>v===i));return a}
 function newGame(){
-  G={state:'title',t:0,t0:0,log:[],done:{},open:null,openT:0,cues:buildCues(),trig:{},phoneBadge:0,
+  G={state:'title',t:0,t0:0,log:[],done:{},open:null,openT:0,cues:buildCues(),trig:{},pool:[...CONFIG.triggerPool].sort(()=>Math.random()-.5),phoneBadge:0,
      task:{packages:{slotOf:[-1,-1,-1],placed:0},desk:{home:[0,0,0,0,0]},shelf:{order:derange(6)},bed:{step:0,pillow:0},floor:{hp:CONFIG.tasks.floor.dust.map(()=>CONFIG.tasks.floor.scrubSeconds)}},
      comp:{best:0},cat:{aff:0},catSpot:0,tv:{ep:1},tick:null,warned:false};
   buildRoom();refreshRoom();
@@ -706,13 +700,14 @@ function openTask(id){
 }
 /* 開始動手整理（在任務畫面裡按下）→ 稍後跳出這個任務對應的干擾 */
 $('#pBody').addEventListener('pointerdown',()=>{
-  const id=G&&G.state==='task'&&G.open,tr=id&&CONFIG.triggers[id];
-  if(!tr||G.trig[id])return; G.trig[id]=true;
+  const id=G&&G.state==='task'&&G.open;
+  if(!id||G.trig[id]||!G.pool.length)return; G.trig[id]=true;
+  const tr=G.pool.shift(),[d0,d1]=CONFIG.triggerDelay;
   setTimeout(()=>{
     if(!timed())return;
-    if(G.state==='distraction'||G.callNow){G.trig[id]=false;return}  /* 剛好在分心或電話正在響，下次再動手時重來 */
+    if(G.state==='distraction'||G.callNow){G.trig[id]=false;G.pool.push(tr);return}  /* 剛好在分心或電話正在響，下次再動手時重來 */
     log('cue',tr.id,'fire',tr.call?{call:true,from:id}:{from:id}); fireCue(tr.id,tr.call||null);
-  },CONFIG.triggerDelay*1000/speed);
+  },(d0+Math.random()*(d1-d0))*1000/speed);
 },true);
 function updProg(){const id=G.open,T=CONFIG.tasks[id].total;$('#pProg').textContent=Math.round(progress(id)/T*100)+'%'}
 function hint(t){$('#pHint').textContent=t}
