@@ -81,12 +81,24 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 #hud{position:absolute;inset:0;pointer-events:none;z-index:20}
 #timer{position:absolute;left:540px;top:calc(var(--vy) + 16px);width:200px;height:56px;border-radius:28px;background:#2d2520;color:#fff;font:700 34px/56px "851tegaki","Noto Sans Mono",monospace;text-align:center;letter-spacing:2px}
 #timer.warn{background:var(--hot)}
-#tasklist{position:absolute;left:calc(var(--vx) + 20px);top:calc(var(--vy) + 20px);width:240px;margin:0;padding:12px 16px;list-style:none;background:rgba(255,253,248,.92);border-radius:14px;font-size:16px;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+/* 待辦清單：計時器右邊的小紙條，點一下彈出完整清單（手繪圖 assets/todo.webp，完成的打紅勾） */
+#todoTab{position:absolute;left:754px;top:calc(var(--vy) + 4px);padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;transform:rotate(10deg);transition:transform .15s;filter:drop-shadow(2px 2px 1px rgba(0,0,0,.25))}
+#todoTab img{display:block;height:64px;width:auto}
+#todoTab:hover,#todoTab.open{transform:rotate(3deg) scale(1.08)}
+#todoTab.wig{animation:todoWig .7s}
+@keyframes todoWig{0%,100%{transform:rotate(10deg)}20%{transform:rotate(-6deg) scale(1.15)}45%{transform:rotate(16deg) scale(1.1)}70%{transform:rotate(4deg)}}
+#todoPop{position:absolute;left:640px;top:calc(var(--vy) + 74px);height:min(470px,calc(720px - 2 * var(--vy) - 96px));pointer-events:auto;cursor:pointer;transform-origin:62% 0;animation:todoIn .22s ease-out;filter:drop-shadow(4px 6px 4px rgba(0,0,0,.22))}
+#todoPop[hidden]{display:none}
+#todoPop img{display:block;height:100%;width:auto}
+@keyframes todoIn{from{transform:scale(.25) rotate(8deg);opacity:0}to{transform:none;opacity:1}}
+#todoPop .chk{position:absolute;left:23%;width:12%;aspect-ratio:1;transform:translate(-45%,-62%) scale(.4);opacity:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M6 21 C10 24 13 28 16 33 C21 22 27 13 36 5' fill='none' stroke='%23e0402f' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .25s cubic-bezier(.3,1.6,.6,1),opacity .2s}
+#todoPop .chk.on{opacity:1;transform:translate(-45%,-62%) scale(1)}
+#tasklist{display:none;position:absolute;left:calc(var(--vx) + 20px);top:calc(var(--vy) + 20px);width:240px;margin:0;padding:12px 16px;list-style:none;background:rgba(255,253,248,.92);border-radius:14px;font-size:16px;box-shadow:0 4px 0 rgba(0,0,0,.08)}
 #tasklist li{line-height:1.6}
 #tasklist li.ok{color:#8a8a8a;text-decoration:line-through}
 #hud.hidden{display:none}
 </style>
-<div id="hud"><div id="timer">03:00</div><ul id="tasklist"></ul></div>
+<div id="hud"><div id="timer">03:00</div><button id="todoTab" aria-label="待辦清單"><img src="assets/todo.webp" alt=""></button><div id="todoPop" hidden><img src="assets/todo.webp" alt="待辦清單"><i class="chk" data-id="bed" style="top:37.15%"></i><i class="chk" data-id="shelf" style="top:49.07%"></i><i class="chk" data-id="floor" style="top:60.57%"></i><i class="chk" data-id="packages" style="top:72.06%"></i><i class="chk" data-id="desk" style="top:84.19%"></i></div><ul id="tasklist"></ul></div>
 
 <style>
 #dim{position:absolute;inset:0;background:rgba(20,14,10,.5);z-index:30}
@@ -609,12 +621,19 @@ function moveCat(){
   G.catSpot=(G.catSpot+1)%CONFIG.catSpots.length;const cat=$('#ly-cat');
   cat.style.opacity=0;setTimeout(()=>{placeCat(G.catSpot);cat.classList.remove('cue');void cat.offsetWidth;cat.classList.add('cue')},320);
 }
+/* 待辦清單：點小紙條打開／關閉，點清單本身或旁邊任何地方都會收起來 */
+const todoPop=$('#todoPop'),todoTab=$('#todoTab');
+const setTodo=o=>{todoPop.hidden=!o;todoTab.classList.toggle('open',o)};
+todoTab.onclick=e=>{e.stopPropagation();setTodo(todoPop.hidden)};
+todoPop.onclick=e=>{e.stopPropagation();setTodo(false)};
+document.addEventListener('pointerdown',e=>{if(!todoPop.hidden&&!todoPop.contains(e.target)&&!todoTab.contains(e.target))setTodo(false)},true);
 function refreshRoom(){
   TASK_IDS.forEach(id=>{
     const done=!!G.done[id],[m,c]=TASK_LAYERS[id];$('#ly-'+m).classList.toggle('todo',!done);
     byId(id).forEach(el=>el.classList.toggle('done',done));
     $('#ly-'+m).classList.toggle('off',done); if(c)$('#ly-'+c).classList.toggle('off',!done);
     const li=$('#tl-'+id); li.classList.toggle('ok',done); li.textContent=(done?'☑ ':'☐ ')+CONFIG.tasks[id].name;
+    const ck=$('#todoPop .chk[data-id="'+id+'"]'); if(done&&!ck.classList.contains('on')){const t=$('#todoTab');t.classList.remove('wig');void t.offsetWidth;t.classList.add('wig')} ck.classList.toggle('on',done);
   });
   const b=$('#phoneBadge'); b.textContent=G.phoneBadge; b.classList.toggle('on',G.phoneBadge>0);
 }
