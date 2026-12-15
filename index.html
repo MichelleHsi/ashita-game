@@ -354,6 +354,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .handcur{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #2d2520,0 4px 10px rgba(0,0,0,.3);z-index:120;pointer-events:none;transition:background .1s,transform .1s;display:none}
 .handcur.on{display:block}
 .handcur::before{content:'';position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(#ffd36b calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 22px,#000 23px);mask:radial-gradient(circle,transparent 22px,#000 23px)}.handcur.press{background:#ffd36b;transform:scale(.8)}
+.handon #leaveBtn,.handon #backBtn{transform:scale(1.25);transform-origin:100% 100%}.handon #leaveBtn{transform-origin:100% 0}
 .handcur.flip b{left:auto;right:30px}.handcur b{position:absolute;left:30px;top:-6px;white-space:nowrap;background:#2d2520;color:#fff;font:600 13px "Noto Sans TC";padding:3px 9px;border-radius:10px}
 .handcam{position:absolute;left:calc(var(--vx) + 12px);bottom:calc(var(--vy) + 12px);width:176px;height:132px;border-radius:12px;overflow:hidden;z-index:119;pointer-events:none;box-shadow:0 0 0 3px rgba(255,255,255,.8);background:#000;display:none}
 .handcam.on{display:block}.handcam video,.handcam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
@@ -1294,13 +1295,14 @@ function pose(h){const w=h[0];const ext=[[8,6],[12,10],[16,14],[20,18]].map(([t,
   return {n,index:ext[0],point:ext[0]&&n<=2,pinchR:pr}}
 function processHand(h){
   if(!h){if(H.press)release();hcur.classList.remove('on');H.lastY=null;return}
-  const ctx=handCtx(),P=pose(h),A=HANDCFG.area,src=(ctx==='pet'||ctx==='grab'||ctx==='bed')?h[9]:h[8]; /* 握拳、摸貓用手掌中心當游標，張開／握起時游標不會跳 */
+  const ctx=handCtx(),P=pose(h),A=HANDCFG.area,src=P.point?h[8]:(ctx==='pet'||ctx==='grab'||ctx==='bed')?h[9]:h[8]; /* 伸出食指指東西時游標永遠在指尖；握拳、張開手掌時才用手掌中心 */ /* 握拳、摸貓用手掌中心當游標，張開／握起時游標不會跳 */
   const tx=VIS.x+Math.max(0,Math.min(1,((1-src.x)-A.x0)/(A.x1-A.x0)))*VIS.w,ty=VIS.y+Math.max(0,Math.min(1,(src.y-A.y0)/(A.y1-A.y0)))*VIS.h;  /* 只對應到看得見的範圍 */
   /* 自適應平滑：手幾乎不動時很穩（濾掉抖動），移動快時跟得上 */
   const px=H.cur.x,py=H.cur.y,gap=Math.hypot(tx-px,ty-py),k=gap<10?.1:gap<35?.28:HANDCFG.smooth;H.cur.x+=(tx-H.cur.x)*k;H.cur.y+=(ty-H.cur.y)*k;
   hcur.classList.add('on');hcur.style.left=H.cur.x+'px';hcur.style.top=H.cur.y+'px';hcur.querySelector('b').textContent=HINT[ctx];
   const c=toClient(H.cur.x,H.cur.y),now=performance.now(),under=document.elementFromPoint(c.cx,c.cy),tgt=tgtOf(under);
-  if(ctx!==H.ctx){if(H.press)release();H.dw=null;H.hist=[];H.ctx=ctx}  /* 換場景（例如任務完成回房間）時先放開，避免卡在按住狀態 */
+  if(ctx!==H.ctx){if(H.press)release();H.dw=null;H.cool=null;H.hist=[];H.ctx=ctx}
+  if(H.cool&&dist({x:H.cur.x,y:H.cur.y},H.cool)>HANDCFG.coolR)H.cool=null;  /* 點完後離開一點距離才能再點（所有手勢模式都適用） */  /* 換場景（例如任務完成回房間）時先放開，避免卡在按住狀態 */
   let want=H.press,dwellP=0;
   /* 按鈕（回去整理、先放著…）在任何畫面都能用懸停 1 秒按下，不會被摸貓、握拳、揮手的手勢吃掉 */
   if(ctx==='pet'&&H.press&&under&&under.closest('button'))release();  /* 摸貓摸到按鈕上就先放開 */
@@ -1377,7 +1379,7 @@ async function enableHand(){
       const mk=H.mk=d=>mp.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:HANDCFG.model,delegate:d},runningMode:'VIDEO',numHands:1});
       try{H.lm=await mk('GPU')}catch(e){H.lm=await mk('CPU');H.cpu=true}}
     catch(e){hcam.classList.remove('on');video.srcObject=null;H.busy=false;bt.disabled=false;st.textContent='手部偵測載入失敗，請確認網路後再試一次。';H.stream.getTracks().forEach(t=>t.stop());H.stream=null;return}}
-  H.on=true;H.busy=false;bt.disabled=false;hcam.classList.add('on');bt.textContent='✋ 已開啟用手玩（點一下關閉）';st.textContent='把手舉到鏡頭前，食指就是游標，停在物品上 1 秒就是點擊。';
+  H.on=true;H.busy=false;bt.disabled=false;hcam.classList.add('on');document.body.classList.add('handon');bt.textContent='✋ 已開啟用手玩（點一下關閉）';st.textContent='把手舉到鏡頭前，食指就是游標，停在物品上 1 秒就是點擊。';
   const run=++H.run;let last=-1,lastTs=0,errN=0;
   const loop=()=>{if(!H.on||run!==H.run)return;requestAnimationFrame(loop);if(video.readyState<2||video.currentTime===last)return;last=video.currentTime;
     let h=null;const ts=Math.max(performance.now(),lastTs+1);lastTs=ts;
@@ -1386,7 +1388,7 @@ async function enableHand(){
     drawCam(video,h);processHand(h)};loop();
 }
 /* 再點一次：關掉鏡頭，回到滑鼠操作 */
-function disableHand(){
+function disableHand(){document.body.classList.remove('handon');
   if(!H.on)return;H.on=false;H.run++;
   if(H.press)release();processHand(null);
   if(H.hoverHs){H.hoverHs.dispatchEvent(new MouseEvent('mouseleave'));H.hoverHs=null}
