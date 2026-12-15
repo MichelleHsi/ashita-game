@@ -1330,9 +1330,9 @@ function drawDebug(){if(speed===1)return;const d=$('#debug');d.hidden=false;
 /* ---------- 用手玩：MediaPipe 手部偵測（只在 https 或本機網址可用；Claude 預覽頁會擋鏡頭） ---------- */
 const HANDCFG={lib:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3',
   model:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
-  area:{x0:.15,x1:.85,y0:.15,y1:.85}, smooth:.45, scrollGain:2.4, reelFlip:60, reelVel:7, reelCool:450, answerDist:160, answerMs:700, tapMove:18,
-  dwellMs:1000, deskDwellMs:800, graceMs:350, patSpeed:14, patCool:280, swipeDist:200, swipeMs:450, stillR:28, holdReleaseMs:900, coolR:40, flapSpeed:16, flapCool:250,
-  dragSel:'.book,.quilt:not(.spread),.pbox:not(.placed),.floorP'};  /* 懸停 1 秒 = 按下；拖曳物件按下後靜止 0.9 秒 = 放開 */
+  area:{x0:.15,x1:.85,y0:.15,y1:.85}, smooth:.45, scrollGain:2.4, reelFlip:60, reelVel:7, reelCool:450, answerDist:160, answerMs:700, sceneSettle:450, tapMove:18,
+  dwellMs:500, deskDwellMs:500, graceMs:350, patSpeed:14, patCool:280, swipeDist:200, swipeMs:450, stillR:28, holdReleaseMs:900, coolR:40, flapSpeed:16, flapCool:250,
+  dragSel:'.book,.quilt:not(.spread),.pbox:not(.placed),.floorP'};  /* 懸停 0.5 秒 = 按下；拖曳物件按下後靜止 0.9 秒 = 放開 */
 { const spc=Element.prototype.setPointerCapture;Element.prototype.setPointerCapture=function(id){try{spc.call(this,id)}catch(e){}}; }
 const H={on:false,run:0,patT:0,hist:[],cur:{x:640,y:360},press:false,downEl:null,hoverEl:null,hoverHs:null,moved:0,lastY:null,dw:null,cool:null,flapT:0};
 const hcur=document.createElement('div');hcur.className='handcur';hcur.innerHTML='<b></b>';stage.appendChild(hcur);
@@ -1342,7 +1342,7 @@ const toClient=(x,y)=>{const r=stage.getBoundingClientRect();return {cx:r.left+x
 function fire(el,type,c){if(!el)return;const o={bubbles:true,cancelable:true,clientX:c.cx,clientY:c.cy,pointerId:7,pointerType:'touch',isPrimary:true,button:0,buttons:type==='pointerup'?0:1};
   el.dispatchEvent(type==='click'?new MouseEvent('click',o):new PointerEvent(type,o))}
 const handCtx=()=>!G?'dwell':(G.state==='task'&&['packages','shelf','floor'].includes(G.open))?'grab':(G.state==='task'&&G.open==='bed')?'bed':(G.state==='distraction'&&G.open==='cat')?'pet':(G.state==='distraction'&&G.open==='phone')?'phone':(G.state==='distraction'&&G.open==='computer')?'flap':'dwell';
-const HINT={btn:'👉 停 1 秒按下按鈕',grab:'✊ 握拳抓起、張開放下',shelf:'✊ 握拳抓書、左右移、張開放下',floor:'✊ 握拳撿衣服（籃子跟著手走）',bed0:'🖐 手掌往下拍枕頭 3 次',bed1:'🖐 手掌從右往左揮，把棉被拉過去',bed2:'🖐 手掌往下拍床 3 次',desk:'👉 指著物品停 0.8 秒',pet:'🖐 張開手掌來回摸',phone:'☝️ 食指上下滑',call:'☝️ 食指往右滑接聽',flap:'✋ 手往上揮一下就飛',dwell:'👉 停在物品上就是點擊',hold:'拖到位置後停住不動就放開'};
+const HINT={btn:'👉 停 0.5 秒按下按鈕',grab:'✊ 握拳抓起、張開放下',shelf:'✊ 握拳抓書、左右移、張開放下',floor:'✊ 握拳撿衣服（籃子跟著手走）',bed0:'🖐 手掌往下拍枕頭 3 次',bed1:'🖐 手掌從右往左揮，把棉被拉過去',bed2:'🖐 手掌往下拍床 3 次',desk:'👉 指著物品停 0.5 秒',pet:'🖐 張開手掌來回摸',phone:'☝️ 食指上下滑',call:'☝️ 食指往右滑接聽',flap:'✋ 手往上揮一下就飛',dwell:'👉 停在物品上就是點擊',hold:'拖到位置後停住不動就放開'};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function pose(h){const w=h[0];const ext=[[8,6],[12,10],[16,14],[20,18]].map(([t,p])=>dist(h[t],w)>dist(h[p],w)*1.15);
   const n=ext.filter(Boolean).length,pr=dist(h[4],h[8])/Math.max(.001,dist(h[0],h[9]));
@@ -1355,7 +1355,10 @@ function processHand(h){
   const px=H.cur.x,py=H.cur.y,gap=Math.hypot(tx-px,ty-py),k=gap<10?.1:gap<35?.28:HANDCFG.smooth;H.cur.x+=(tx-H.cur.x)*k;H.cur.y+=(ty-H.cur.y)*k;
   hcur.classList.add('on');hcur.style.left=H.cur.x+'px';hcur.style.top=H.cur.y+'px';hcur.querySelector('b').textContent=HINT[ctx];
   const c=toClient(H.cur.x,H.cur.y),now=performance.now(),under=document.elementFromPoint(c.cx,c.cy),tgt=tgtOf(under);
-  if(ctx!==H.ctx){if(H.press)release();H.dw=null;H.cool=null;H.hist=[];H.ctx=ctx}
+  if(ctx!==H.ctx){if(H.press)release();H.dw=null;H.hist=[];H.ctx=ctx;if(now-(H.frameT||0)<250)H.settleT=now+HANDCFG.sceneSettle}  /* 只有手一直在鏡頭前時才需要（剛舉起手不用等） */
+  H.frameT=now;
+  /* 換畫面後：游標可能因為改跟手掌／指尖而跳一下，等它穩定後記下位置，手要先移開一點才能再點，避免停在原地誤點房間裡的東西 */
+  if(H.settleT&&now<H.settleT){H.cool={x:H.cur.x,y:H.cur.y};H.dw=null}else H.settleT=0;
   if(H.cool&&dist({x:H.cur.x,y:H.cur.y},H.cool)>HANDCFG.coolR)H.cool=null;  /* 點完後離開一點距離才能再點（所有手勢模式都適用） */  /* 換場景（例如任務完成回房間）時先放開，避免卡在按住狀態 */
   let want=H.press,dwellP=0;
   /* 按鈕（回去整理、先放著…）在任何畫面都能用懸停 1 秒按下，不會被摸貓、握拳、揮手的手勢吃掉 */
@@ -1451,12 +1454,12 @@ async function enableHand(){
       const mk=H.mk=d=>mp.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:HANDCFG.model,delegate:d},runningMode:'VIDEO',numHands:1});
       try{H.lm=await mk('GPU')}catch(e){H.lm=await mk('CPU');H.cpu=true}}
     catch(e){hcam.classList.remove('on');video.srcObject=null;H.busy=false;bt.disabled=false;st.textContent='手部偵測載入失敗，請確認網路後再試一次。';H.stream.getTracks().forEach(t=>t.stop());H.stream=null;return}}
-  H.on=true;H.busy=false;bt.disabled=false;hcam.classList.add('on');document.body.classList.add('handon');bt.textContent='用手玩：開';st.textContent='把手舉到鏡頭前，食指就是游標，停在物品上 1 秒就是點擊。';
+  H.on=true;H.busy=false;bt.disabled=false;hcam.classList.add('on');document.body.classList.add('handon');bt.textContent='用手玩：開';st.textContent='把手舉到鏡頭前，食指就是游標，停在物品上 0.5 秒就是點擊。';
   const run=++H.run;let last=-1,lastTs=0,errN=0;
   const loop=()=>{if(!H.on||run!==H.run)return;requestAnimationFrame(loop);if(video.readyState<2||video.currentTime===last)return;last=video.currentTime;
     let h=null;const ts=Math.max(performance.now(),lastTs+1);lastTs=ts;
     try{const r=H.lm.detectForVideo(video,ts);h=r.landmarks&&r.landmarks[0]||null;errN=0}
-    catch(e){console.warn('hand detect',e);if(++errN===15&&!H.cpu&&H.mk){H.cpu=true;H.mk('CPU').then(l=>{H.lm=l;errN=0;st.textContent='已改用 CPU 偵測。把手舉到鏡頭前，停在物品上 1 秒就是點擊。'}).catch(()=>{});st.textContent='GPU 偵測失敗，改用 CPU 偵測中…'}}
+    catch(e){console.warn('hand detect',e);if(++errN===15&&!H.cpu&&H.mk){H.cpu=true;H.mk('CPU').then(l=>{H.lm=l;errN=0;st.textContent='已改用 CPU 偵測。把手舉到鏡頭前，停在物品上 0.5 秒就是點擊。'}).catch(()=>{});st.textContent='GPU 偵測失敗，改用 CPU 偵測中…'}}
     drawCam(video,h);processHand(h)};loop();
 }
 /* 再點一次：關掉鏡頭，回到滑鼠操作 */
