@@ -129,6 +129,8 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .book{position:absolute;border:5px solid #111;border-radius:6px 6px 3px 3px;cursor:grab;touch-action:none;transition:left .18s ease-out;box-sizing:border-box}
 .book .band{position:absolute;left:6px;right:6px;height:5px;background:#111;border-radius:3px}
 .book .band.t{top:22px}.book .band.b{bottom:22px}
+.shelfbg{position:absolute;inset:0;background:url(assets/shelf_bg.webp) center/100% 100% no-repeat}
+.book.img{border:0;border-radius:0;background:center/100% 100% no-repeat;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.15))}
 .book.drag{transition:none;cursor:grabbing;z-index:5;transform:translateY(-14px) rotate(-3deg);box-shadow:6px 10px 0 rgba(0,0,0,.12)}
 .slot{position:absolute;width:110px;height:90px;border:3px dashed rgba(255,255,255,.8);border-radius:12px;font-size:44px;line-height:84px;text-align:center;opacity:.35}
 .item{position:absolute;width:110px;height:90px;font-size:56px;line-height:90px;text-align:center;cursor:pointer;transition:left .4s,top .4s,transform .4s}
@@ -492,8 +494,9 @@ const CONFIG = {
   tasks: {
     bed:{name:'整理床', total:3, pillowClicks:3, quiltPull:200, patClicks:3},
     /* 書櫃：6 本書，id 0 最高；目標由左到右「由高到矮」。進度 = 已在正確位置的本數 */
-    shelf:{name:'整理書櫃', total:6, hint:'拖曳書本，由左到右排成由高到矮', x0:120, gap:8, boardY:430,
-      books:[{h:330,w:74,c:'#e095ee'},{h:296,w:66,c:'#eb9e94'},{h:262,w:80,c:'#96d6ec'},{h:228,w:60,c:'#f6d27a'},{h:196,w:72,c:'#a8d8a0'},{h:164,w:64,c:'#c9b8f0'}]},
+    /* 整理書櫃：手繪書櫃（assets/shelf_bg.webp）左邊那格放 4 本手繪書，拖曳排成左高右矮 */
+    shelf:{name:'整理書櫃', total:4, hint:'拖曳書本，由左到右排成由高到矮', x0:86, gap:-4, boardY:420,
+      books:[{img:'pink',w:72,h:318},{img:'blue',w:72,h:294},{img:'black',w:72,h:272},{img:'yellow',w:72,h:248}]},
     /* 整理地板：衣服從上面掉下來，左右移動洗衣籃去接。越接越快，後面偶爾一次掉兩件；沒接到的不扣分，之後會再補掉 */
     floor:{name:'整理地板', total:8, items:['👕','👖','🧦','🧥','👗','🩳','🧣','👚'], fallSpeed:170, fallSpeedUp:28, spawnEvery:1.35, spawnEveryMin:0.7, doubleChance:0.3, doubleAfter:3,
       basketW:150, basketY:430, keySpeed:560, followSpeed:1100, hint:'用 ← → 或滑鼠移動洗衣籃，接住掉下來的衣服'},
@@ -672,7 +675,7 @@ function buildCues(){
 function derange(n){let a;do{a=[...Array(n).keys()].sort(()=>Math.random()-.5)}while(a.some((v,i)=>v===i));return a}
 function newGame(){
   G={state:'title',t:0,t0:0,log:[],done:{},open:null,openT:0,cues:buildCues(),trig:{},pool:[...CONFIG.triggerPool].sort(()=>Math.random()-.5),phoneBadge:0,
-     task:{packages:{slotOf:[-1,-1,-1],placed:0},desk:{home:[0,0,0,0,0]},shelf:{order:derange(6)},bed:{step:0,pillow:0},floor:{caught:0}},
+     task:{packages:{slotOf:[-1,-1,-1],placed:0},desk:{home:[0,0,0,0,0]},shelf:{order:derange(CONFIG.tasks.shelf.books.length)},bed:{step:0,pillow:0},floor:{caught:0}},
      comp:{best:0},cat:{aff:0},catSpot:0,tv:{ep:1},tick:null,warned:false};
   buildRoom();refreshRoom();
   $('#timer').textContent=fmt(R);$('#timer').classList.remove('warn');
@@ -805,8 +808,8 @@ const RENDER={
   },
   shelf(body){
     const C=CONFIG.tasks.shelf,s=G.task.shelf;hint(C.hint);
-    body.innerHTML=`<div class="bkcase"><div class="bkback"></div><div class="bkboard"></div><div class="bkpost l"></div><div class="bkpost r"></div><div class="bktop"></div></div>`+
-      C.books.map((b,i)=>`<div class="book" data-i="${i}" style="width:${b.w}px;height:${b.h}px;top:${C.boardY-b.h}px;background:${b.c}"><i class="band t"></i><i class="band b"></i></div>`).join('');
+    body.innerHTML=`<div class="shelfbg"></div>`+
+      C.books.map((b,i)=>`<div class="book img" data-i="${i}" style="width:${b.w}px;height:${b.h}px;top:${C.boardY-b.h}px;background-image:url(assets/book_${b.img}.webp)"></div>`).join('');
     const els=[...body.querySelectorAll('.book')];
     const layout=(order,skip)=>{let x=C.x0;order.forEach(id=>{if(id!==skip)els[id].style.left=x+'px';x+=C.books[id].w+C.gap})};
     layout(s.order);
