@@ -131,6 +131,7 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .book .band.t{top:22px}.book .band.b{bottom:22px}
 .shelfbg{position:absolute;inset:0;background:url(assets/shelf_bg.webp) center/100% 100% no-repeat}
 .book.img{border:0;border-radius:0;background:center/100% 100% no-repeat;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.15))}
+.book.hov{filter:drop-shadow(0 0 5px #ffd36b) drop-shadow(0 0 2px #ffb400);transform:translateY(-6px)}
 .book.drag{transition:none;cursor:grabbing;z-index:5;transform:translateY(-14px) rotate(-3deg);box-shadow:6px 10px 0 rgba(0,0,0,.12)}
 .slot{position:absolute;width:110px;height:90px;border:3px dashed rgba(255,255,255,.8);border-radius:12px;font-size:44px;line-height:84px;text-align:center;opacity:.35}
 .item{position:absolute;width:110px;height:90px;font-size:56px;line-height:90px;text-align:center;cursor:pointer;transition:left .4s,top .4s,transform .4s}
@@ -816,8 +817,10 @@ const RENDER={
     els.forEach(el=>{const id=+el.dataset.i;let off=null,tmp=null;
       el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);off=rel(e,body).x-el.offsetLeft;el.classList.add('drag');tmp=s.order.slice()};
       el.onpointermove=e=>{if(off===null)return;const x=rel(e,body).x-off;el.style.left=x+'px';
-        const rest=s.order.filter(v=>v!==id),cx=x+C.books[id].w/2;let acc=C.x0,at=rest.length;
-        for(let k=0;k<rest.length;k++){const w=C.books[rest[k]].w;if(cx<acc+w/2){at=k;break}acc+=w+C.gap}
+        const rest=s.order.filter(v=>v!==id),cx=x+C.books[id].w/2,cur=tmp.indexOf(id);
+        /* 書移過一半就換位置（不用整本越過隔壁）；多 10px 緩衝，手在邊界上抖動時書不會來回跳 */
+        const pos=[];let acc=C.x0;for(let k=0;k<=rest.length;k++){pos.push(acc+C.books[id].w/2);if(k<rest.length)acc+=C.books[rest[k]].w+C.gap}
+        const d=k=>Math.abs(cx-pos[k]),best=pos.reduce((m,_,k)=>d(k)<d(m)?k:m,0),at=cur>=0&&d(cur)-d(best)<20?cur:best;
         rest.splice(at,0,id);tmp=rest;layout(tmp,id)};
       el.onpointerup=el.onpointercancel=()=>{if(off===null)return;off=null;el.classList.remove('drag');
         const before=progress('shelf');s.order=tmp;layout(s.order);
@@ -1445,10 +1448,20 @@ function processHand(h,H=HS[0]){
   H.el.style.setProperty('--p',Math.max(0,Math.min(1,dwellP)));H.el.classList.toggle('flip',H.cur.x>VIS.x+VIS.w-260);H.el.querySelector('b').textContent=btn?HINT.btn:(G&&G.state==='result')?HINT.receipt:(ctx==='phone'&&document.querySelector('.callscr .slider'))?HINT.call:H.press&&ctx!=='grab'&&ctx!=='pet'?HINT.hold:ctx==='grab'?(HINT[G.open]||HINT.grab):ctx==='bed'?(HINT['bed'+G.task.bed.step]||HINT.dwell):(ctx==='dwell'&&G&&G.state==='task'&&G.open==='desk')?HINT.desk:HINT[ctx];
   const hs=under&&under.closest('.hs');if(hs!==H.hoverHs){if(H.hoverHs)H.hoverHs.dispatchEvent(new MouseEvent('mouseleave'));if(hs)hs.dispatchEvent(new MouseEvent('mouseenter'));H.hoverHs=hs}
   if(under!==H.hoverEl){if(H.hoverEl)fire(H.hoverEl,'pointerleave',c);H.hoverEl=under}
-  if(want&&!H.press){H.press=true;H.downEl=under;H.moved=0;H.el.classList.add('press');fire(under,'pointerdown',c)}
+  const bk=ctx==='grab'&&!btn?nearBook(c):null;  /* 書櫃：游標附近的書會亮起來，握拳就抓這本 */
+  document.querySelectorAll('#pBody .book.hov').forEach(b=>{if(b!==bk||H.press||want)b.classList.remove('hov')});
+  if(bk&&!H.press&&!want)bk.classList.add('hov');
+  if(want&&!H.press){const dn=bk||under;H.press=true;H.downEl=dn;H.moved=0;H.el.classList.add('press');fire(dn,'pointerdown',c)}
   else if(!want&&H.press)release(H);
-  if(H.press){H.moved+=Math.hypot(H.cur.x-px,H.cur.y-py);fire(ctx==='pet'?under:H.downEl,'pointermove',c)}else fire(under,'pointermove',c);
+  if(H.press){H.moved+=Math.hypot(H.cur.x-px,H.cur.y-py);
+    if(!(ctx==='grab'&&P.n>=1))fire(ctx==='pet'?under:H.downEl,'pointermove',c)}  /* 握拳抓書：手開始張開時書就停住，放下時不會被手指張開帶歪 */
+  else fire(under,'pointermove',c);
 }
+/* 整理書櫃：握拳時抓「離游標最近的那本書」，不用剛好對準細細的書本 */
+function nearBook(c){if(!(G&&G.state==='task'&&G.open==='shelf'))return null;let best=null,bd=1e9;
+  document.querySelectorAll('#pBody .book').forEach(b=>{const r=b.getBoundingClientRect();
+    if(c.cy<r.top-90*S||c.cy>r.bottom+40*S)return;const d=Math.abs(c.cx-(r.left+r.right)/2);if(d<bd){bd=d;best=b}});
+  return best&&bd<90*S?best:null}
 /* 懸停的目標是「整個可點的東西」（按鈕、圖示、熱區），在圖示裡小幅移動不會重算 */
 function tgtOf(el){const ib=el&&el.closest&&el.closest('button,a,.hs');if(ib&&stage.contains(ib))return ib;  /* 優先找外層的按鈕（例如按鈕裡放圖片時，目標是整顆按鈕） */
   for(let e=el,i=0;e&&i<7&&e!==stage;e=e.parentElement,i++){if(e.tagName==='BUTTON'||e.tagName==='A'||e.classList.contains('hs')||getComputedStyle(e).cursor==='pointer')return e}return el}
