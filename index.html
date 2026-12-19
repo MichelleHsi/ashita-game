@@ -692,6 +692,7 @@ function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(.1,(now-lastNow)/1000); lastNow=now;
   if(!timed()) return;
+  if(window.TUNE_PAUSE){G.t0=now-G.t*1000/speed;if(G.tick)G.tick(dt);return}  /* #tune 面板勾「暫停倒數」：時間和干擾都停住，任務照常能玩 */
   G.t=Math.min(R,(now-G.t0)/1000*speed);
   while(G.cues.length&&G.cues[0].t<=G.t){
     const c=G.cues.shift();
@@ -1364,12 +1365,15 @@ if(/tune/.test(location.hash)){
   const pn=document.createElement('div');pn.id='tunePanel';
   pn.style.cssText='position:fixed;right:8px;top:8px;z-index:9999;width:300px;max-height:calc(100vh - 16px);overflow:auto;background:rgba(255,253,248,.96);border:2px solid #2d2520;border-radius:12px;padding:10px 12px;font:13px/1.35 -apple-system,"PingFang TC",sans-serif;color:#2d2520;box-shadow:0 6px 20px rgba(0,0,0,.25)';
   const val=k=>{const v=get(k);return Math.abs(v)<1?(+v).toFixed(2):Math.round(v)};
-  pn.innerHTML='<b style="font-size:15px">手感調整</b> <button data-a="hide" style="float:right">收起</button><div class="tb">'+T.map(([k,l,mn,mx,st])=>`<label style="display:block;margin:7px 0 0">${l}：<b data-v="${k}">${val(k)}</b><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${get(k)}" style="width:100%"></label>`).join('')+
+  pn.innerHTML='<b style="font-size:15px">手感調整</b> <button data-a="hide" style="float:right">收起</button><div class="tb"><label style="display:block;margin:8px 0 2px;font-weight:700"><input type="checkbox" data-a="pause"> 暫停倒數（時間和干擾都停住）</label>'+T.map(([k,l,mn,mx,st])=>`<label style="display:block;margin:7px 0 0">${l}：<b data-v="${k}">${val(k)}</b><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${get(k)}" style="width:100%"></label>`).join('')+
     '<div style="margin-top:10px;display:flex;gap:6px"><button data-a="copy">複製數字</button><button data-a="reset">恢復預設</button></div><textarea readonly style="width:100%;height:70px;margin-top:6px;font:11px monospace"></textarea></div>';
   document.body.appendChild(pn);
   const ta=pn.querySelector('textarea'),cur=()=>{const o={};T.forEach(([k])=>o[k]=+val(k));return o},save=()=>{localStorage.setItem('ashita_handcfg',JSON.stringify(cur()));ta.value=JSON.stringify(cur())};
-  pn.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{set(inp.dataset.k,+inp.value);pn.querySelector(`[data-v="${inp.dataset.k}"]`).textContent=val(inp.dataset.k);save()});
+  const pc=pn.querySelector('[data-a="pause"]');window.TUNE_PAUSE=pc.checked=localStorage.getItem('ashita_tunepause')==='1';
+  pc.onchange=()=>{window.TUNE_PAUSE=pc.checked;localStorage.setItem('ashita_tunepause',pc.checked?'1':'0')};
+  pn.querySelectorAll('input[type=range]').forEach(inp=>inp.oninput=()=>{set(inp.dataset.k,+inp.value);pn.querySelector(`[data-v="${inp.dataset.k}"]`).textContent=val(inp.dataset.k);save()});
   pn.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;
+    if(a==='pause')return;
     if(a==='hide'){const tb=pn.querySelector('.tb');tb.hidden=!tb.hidden;e.target.textContent=tb.hidden?'展開':'收起'}
     if(a==='copy'){save();ta.select();try{navigator.clipboard.writeText(ta.value)}catch(_){};e.target.textContent='已複製！';setTimeout(()=>e.target.textContent='複製數字',1200)}
     if(a==='reset'){localStorage.removeItem('ashita_handcfg');T.forEach(([k])=>set(k,DEF[k]));location.reload()}};
