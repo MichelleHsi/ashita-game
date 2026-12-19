@@ -1347,9 +1347,34 @@ function drawDebug(){if(speed===1)return;const d=$('#debug');d.hidden=false;
 /* ---------- 用手玩：MediaPipe 手部偵測（只在 https 或本機網址可用；Claude 預覽頁會擋鏡頭） ---------- */
 const HANDCFG={lib:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3',
   model:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
-  area:{x0:.15,x1:.85,y0:.15,y1:.85}, smooth:.45, scrollGain:2.4, reelFlip:60, reelVel:7, reelCool:450, answerDist:160, answerMs:700, sceneSettle:450, numHands:2, flowerR:240, liftPad:60, liftApart:420, pullDist:170, pullMs:800, tapMove:18,
-  dwellMs:500, deskDwellMs:500, graceMs:350, patSpeed:14, patCool:280, swipeDist:200, swipeMs:450, stillR:28, holdReleaseMs:900, coolR:40, flapSpeed:16, flapCool:250,
+  area:{x0:.15,x1:.85,y0:.15,y1:.85}, smooth:.45, scrollGain:2.4, reelFlip:60, reelVel:7, reelCool:450, answerDist:160, answerMs:700, sceneSettle:450, numHands:2, flowerR:600, flowerHold:350, liftPad:90, liftHold:300, stickPad:24, liftApart:420, pullDist:170, pullMs:800, tapMove:18,
+  dwellMs:500, deskDwellMs:500, graceMs:500, patSpeed:14, patCool:280, swipeDist:200, swipeMs:450, stillR:28, holdReleaseMs:900, coolR:40, flapSpeed:16, flapCool:250,
   dragSel:'.book,.quilt:not(.spread)'};  /* 懸停 0.5 秒 = 按下；拖曳物件按下後靜止 0.9 秒 = 放開 */
+/* ---------- 手感調整面板：網址後面加 #tune 就會出現，拉滑桿立刻生效，數字存在這台電腦的瀏覽器裡 ---------- */
+if(/tune/.test(location.hash)){
+  const T=[['smooth','游標跟手速度（大=跟得緊但抖）',.1,.9,.01],['areaX','左右感應邊界（大=手動一點游標走很遠）',0,.35,.01],['areaY','上下感應邊界',0,.35,.01],
+    ['dwellMs','停多久算點擊（毫秒）',150,1500,10],['deskDwellMs','手機／書桌停多久算點擊',150,1500,10],['graceMs','滑出物品的寬限時間',0,1200,10],
+    ['stickPad','物品外圍也算停在上面（像素）',0,80,1],['stillR','拖東西時多小的晃動算停住',8,80,1],['holdReleaseMs','拖東西停住多久放開',300,2500,50],
+    ['coolR','點完要移開多遠才能再點',0,120,1],['flowerR','接衣服：兩手多近算捧花',100,1000,10],['flowerHold','接衣服：偵測閃斷多久內不拆開',0,1000,10],
+    ['liftPad','搬箱子：箱子外圍感應（像素）',0,200,5],['liftApart','搬箱子：兩手最遠距離',150,900,10],['liftHold','搬箱子：鬆手多久才掉下',0,1000,10]];
+  const get=k=>k==='areaX'?HANDCFG.area.x0:k==='areaY'?HANDCFG.area.y0:HANDCFG[k];
+  const set=(k,v)=>{if(k==='areaX'){HANDCFG.area.x0=v;HANDCFG.area.x1=1-v}else if(k==='areaY'){HANDCFG.area.y0=v;HANDCFG.area.y1=1-v}else HANDCFG[k]=v};
+  const DEF={};T.forEach(([k])=>DEF[k]=get(k));
+  try{const sv=JSON.parse(localStorage.getItem('ashita_handcfg')||'{}');Object.keys(sv).forEach(k=>DEF[k]!==undefined&&set(k,+sv[k]))}catch(e){}
+  const pn=document.createElement('div');pn.id='tunePanel';
+  pn.style.cssText='position:fixed;right:8px;top:8px;z-index:9999;width:300px;max-height:calc(100vh - 16px);overflow:auto;background:rgba(255,253,248,.96);border:2px solid #2d2520;border-radius:12px;padding:10px 12px;font:13px/1.35 -apple-system,"PingFang TC",sans-serif;color:#2d2520;box-shadow:0 6px 20px rgba(0,0,0,.25)';
+  const val=k=>{const v=get(k);return Math.abs(v)<1?(+v).toFixed(2):Math.round(v)};
+  pn.innerHTML='<b style="font-size:15px">手感調整</b> <button data-a="hide" style="float:right">收起</button><div class="tb">'+T.map(([k,l,mn,mx,st])=>`<label style="display:block;margin:7px 0 0">${l}：<b data-v="${k}">${val(k)}</b><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${get(k)}" style="width:100%"></label>`).join('')+
+    '<div style="margin-top:10px;display:flex;gap:6px"><button data-a="copy">複製數字</button><button data-a="reset">恢復預設</button></div><textarea readonly style="width:100%;height:70px;margin-top:6px;font:11px monospace"></textarea></div>';
+  document.body.appendChild(pn);
+  const ta=pn.querySelector('textarea'),cur=()=>{const o={};T.forEach(([k])=>o[k]=+val(k));return o},save=()=>{localStorage.setItem('ashita_handcfg',JSON.stringify(cur()));ta.value=JSON.stringify(cur())};
+  pn.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{set(inp.dataset.k,+inp.value);pn.querySelector(`[data-v="${inp.dataset.k}"]`).textContent=val(inp.dataset.k);save()});
+  pn.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;
+    if(a==='hide'){const tb=pn.querySelector('.tb');tb.hidden=!tb.hidden;e.target.textContent=tb.hidden?'展開':'收起'}
+    if(a==='copy'){save();ta.select();try{navigator.clipboard.writeText(ta.value)}catch(_){};e.target.textContent='已複製！';setTimeout(()=>e.target.textContent='複製數字',1200)}
+    if(a==='reset'){localStorage.removeItem('ashita_handcfg');T.forEach(([k])=>set(k,DEF[k]));location.reload()}};
+  ta.value=JSON.stringify(cur());
+}
 { const spc=Element.prototype.setPointerCapture;Element.prototype.setPointerCapture=function(id){try{spc.call(this,id)}catch(e){}}; }
 const H={on:false,run:0};  /* 共用：鏡頭、模型 */
 /* 每隻手各自的狀態與游標（兩隻手 = 兩個游標，各自點、抓、摸、滑） */
@@ -1374,7 +1399,7 @@ function processHand(h,H=HS[0]){
   const tx=VIS.x+Math.max(0,Math.min(1,((1-src.x)-A.x0)/(A.x1-A.x0)))*VIS.w,ty=VIS.y+Math.max(0,Math.min(1,(src.y-A.y0)/(A.y1-A.y0)))*VIS.h;  /* 只對應到看得見的範圍 */
   /* 自適應平滑：手幾乎不動時很穩（濾掉抖動），移動快時跟得上 */
   H.raw={x:tx,y:ty};  /* 沒有平滑的實際位置：雙手動作用這個判斷速度 */
-  const px=H.cur.x,py=H.cur.y,gap=Math.hypot(tx-px,ty-py),k=gap<10?.1:gap<35?.28:HANDCFG.smooth;H.cur.x+=(tx-H.cur.x)*k;H.cur.y+=(ty-H.cur.y)*k;
+  const px=H.cur.x,py=H.cur.y,gap=Math.hypot(tx-px,ty-py),k=HANDCFG.smooth*(gap<10?.22:gap<35?.62:1);H.cur.x+=(tx-H.cur.x)*k;H.cur.y+=(ty-H.cur.y)*k;
   H.el.classList.add('on');H.el.style.left=H.cur.x+'px';H.el.style.top=H.cur.y+'px';H.el.querySelector('b').textContent=HINT[ctx];
   const c=toClient(H.cur.x,H.cur.y),now=performance.now(),under=document.elementFromPoint(c.cx,c.cy),tgt=tgtOf(under);
   if(ctx!==H.ctx){if(H.press)release(H);H.dw=null;H.hist=[];H.ctx=ctx;if(now-(H.frameT||0)<250)H.settleT=now+HANDCFG.sceneSettle}  /* 只有手一直在鏡頭前時才需要（剛舉起手不用等） */
@@ -1467,9 +1492,11 @@ function nearBook(c){if(!(G&&G.state==='task'&&G.open==='shelf'))return null;let
 function tgtOf(el){const ib=el&&el.closest&&el.closest('button,a,.hs');if(ib&&stage.contains(ib))return ib;  /* 優先找外層的按鈕（例如按鈕裡放圖片時，目標是整顆按鈕） */
   for(let e=el,i=0;e&&i<7&&e!==stage;e=e.parentElement,i++){if(e.tagName==='BUTTON'||e.tagName==='A'||e.classList.contains('hs')||getComputedStyle(e).cursor==='pointer')return e}return el}
 /* 懸停計時：短暫滑出目標（graceMs 內）再回來，計時不歸零；停留期間點擊會落在原本的目標上 */
+function stickTo(el,here){if(!el||!el.isConnected)return false;const r=el.getBoundingClientRect(),c=toClient(here.x,here.y),P=HANDCFG.stickPad*S;
+  return r.width>0&&c.cx>=r.left-P&&c.cx<=r.right+P&&c.cy>=r.top-P&&c.cy<=r.bottom+P}
 function dwKeep(tg,here,now,H){
   if(!H.dw)H.dw={...here,t:now,el:tg,lost:0};
-  else if(H.dw.el===tg)H.dw.lost=0;
+  else if(H.dw.el===tg||stickTo(H.dw.el,here))H.dw.lost=0;  /* 游標還在原本物品附近（含外圍 stickPad）就不換目標，手抖不會重新計時 */
   else{if(!H.dw.lost)H.dw.lost=now;if(now-H.dw.lost>HANDCFG.graceMs)H.dw={...here,t:now,el:tg,lost:0}}
 }
 function release(H=HS[0]){const c=toClient(H.cur.x,H.cur.y);H.press=false;H.el.classList.remove('press');
@@ -1513,8 +1540,10 @@ function twoHands(){const A=HS[0],Bh=HS[1],now=performance.now();
   const ctx=handCtx(),both=A.vis&&Bh.vis&&A.P&&Bh.P;
   /* ③ 整理地板：雙手捧花（兩手張開、手腕靠近）或只有一隻手時單手張開 → 洗衣籃跟著移動 */
   if(ctx==='catch'&&FLOOR.setTarget){let sx=null;
-    if(both){if(A.P.n>=3&&Bh.P.n>=3&&dist(A.raw,Bh.raw)<HANDCFG.flowerR)sx=(A.raw.x+Bh.raw.x)/2}
-    else{const one=A.vis&&A.P?A:Bh.vis&&Bh.P?Bh:null;if(one&&one.P.n>=3)sx=one.raw.x}
+    /* 兩隻手都在：只要有一隻手張開、兩手距離在 flowerR 內，就當成捧花；偵測短暫失誤 flowerHold 毫秒內不會拆成兩隻手 */
+    if(both){if((A.P.n>=2||Bh.P.n>=2)&&dist(A.raw,Bh.raw)<HANDCFG.flowerR)TWO.flowerT=now;
+      if(now-(TWO.flowerT||0)<HANDCFG.flowerHold)sx=(A.raw.x+Bh.raw.x)/2}
+    else{TWO.flowerT=0;const one=A.vis&&A.P?A:Bh.vis&&Bh.P?Bh:null;if(one&&one.P.n>=3)sx=one.raw.x}
     if(sx!==null){const fp=$('#pBody .floorP');if(fp){const r=fp.getBoundingClientRect(),c=toClient(sx,0);FLOOR.setTarget((c.cx-r.left)*900/r.width)}}
     HS.forEach(s=>s.el.classList.toggle('flower',sx!==null));
     /* 捧花時兩個游標合成一個，放在兩手中間（洗衣籃跟著的位置） */
@@ -1522,15 +1551,20 @@ function twoHands(){const A=HS[0],Bh=HS[1],now=performance.now();
     if(merge){A.el.style.left=(A.cur.x+Bh.cur.x)/2+'px';A.el.style.top=(A.cur.y+Bh.cur.y)/2+'px'}}
   else Bh.el.classList.remove('merged');
   /* ④ 收拾紙箱：雙手五指張開放在同一個箱子兩側 → 抬起來，跟著兩手中間移動；到門邊自動放下，兩手分開或握起來就掉回去 */
-  if(ctx==='lift'){const open=both&&A.P.n>=4&&Bh.P.n>=4,mid=both?{x:(A.cur.x+Bh.cur.x)/2,y:(A.cur.y+Bh.cur.y)/2}:null,mc=mid&&toClient(mid.x,mid.y);
+  if(ctx==='lift'){const open=both&&A.P.n>=3&&Bh.P.n>=3,mid=both?{x:(A.cur.x+Bh.cur.x)/2,y:(A.cur.y+Bh.cur.y)/2}:null,mc=mid&&toClient(mid.x,mid.y);
     if(TWO.box){const b=TWO.box;
       if(!b.isConnected||b.classList.contains('placed')){TWO.box=null}
-      else if(!open||dist(A.cur,Bh.cur)>HANDCFG.liftApart){fire(b,'pointerup',TWO.boxC||mc,9);TWO.box=null}
-      else{fire(b,'pointermove',mc,9);TWO.boxC=mc;const z=$('#pBody .zone'),zr=z&&z.getBoundingClientRect(),br=b.getBoundingClientRect(),cx=br.left+br.width/2,cy=br.top+br.height/2;
+      else if((!open||dist(A.cur,Bh.cur)>HANDCFG.liftApart)&&(TWO.liftBad=TWO.liftBad||now)&&now-TWO.liftBad>HANDCFG.liftHold){fire(b,'pointerup',TWO.boxC||mc,9);TWO.box=null}  /* 手鬆開或分開超過 liftHold 毫秒才掉下去，偵測閃一下不會掉 */
+      else if(!open||dist(A.cur,Bh.cur)>HANDCFG.liftApart){}
+      else{TWO.liftBad=0;fire(b,'pointermove',mc,9);TWO.boxC=mc;const z=$('#pBody .zone'),zr=z&&z.getBoundingClientRect(),br=b.getBoundingClientRect(),cx=br.left+br.width/2,cy=br.top+br.height/2;
         if(zr&&cx>=zr.left&&cx<=zr.right&&cy>=zr.top&&cy<=zr.bottom){fire(b,'pointerup',mc,9);TWO.box=null;twoFx('🙌 放好！',A,Bh)}}}
-    else if(open){const P=HANDCFG.liftPad*S;const box=[...document.querySelectorAll('#pBody .pbox:not(.placed)')].find(b=>{const r=b.getBoundingClientRect();
-        return [A,Bh].every(h=>{const c=toClient(h.cur.x,h.cur.y);return c.cx>=r.left-P&&c.cx<=r.right+P&&c.cy>=r.top-P&&c.cy<=r.bottom+P})});
-      if(box){TWO.box=box;TWO.boxC=mc;fire(box,'pointerdown',mc,9)}}
+    else if(open&&dist(A.cur,Bh.cur)<=HANDCFG.liftApart){const P=HANDCFG.liftPad*S;let box=null,bd=1e9;  /* 兩手中間落在箱子（含外圍 liftPad）上、兩手分在箱子左右兩邊 → 抬起離中間最近的那個 */
+      const ca=toClient(A.cur.x,A.cur.y),cb=toClient(Bh.cur.x,Bh.cur.y);
+      document.querySelectorAll('#pBody .pbox:not(.placed)').forEach(b=>{const r=b.getBoundingClientRect(),bx=(r.left+r.right)/2,by=(r.top+r.bottom)/2;
+        if(mc.cx<r.left-P||mc.cx>r.right+P||mc.cy<r.top-P||mc.cy>r.bottom+P)return;
+        if(Math.min(ca.cx,cb.cx)>bx+r.width*.25||Math.max(ca.cx,cb.cx)<bx-r.width*.25)return;
+        const d=Math.hypot(mc.cx-bx,mc.cy-by);if(d<bd){bd=d;box=b}});
+      if(box){TWO.box=box;TWO.boxC=mc;TWO.liftBad=0;fire(box,'pointerdown',mc,9)}}
     HS.forEach(s=>s.el.classList.toggle('lifting',!!TWO.box))}
   else if(TWO.box){TWO.box=null}
   if(!both){TWO.pull=[];return}
